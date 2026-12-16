@@ -1,5 +1,5 @@
 import { $, escapeHTML, icon, pct } from "../utils.js";
-import { categoryOf } from "../data/categories.js";
+import { categories, categoryOf } from "../data/categories.js";
 
 let toastTimer = null;
 
@@ -53,29 +53,122 @@ export function renderBackHead(test, extra = "") {
   </div>`;
 }
 
-export function renderHeader(route = { name: "home" }, resultsCount = 0) {
-  const current = (name) => (route.name === name ? ' aria-current="page"' : "");
-  const active = (name) => (route.name === name ? "active" : "");
-  const navBtn = (action, ico, label, count = "") =>
-    `<button class="nav-link ${active(action)}" data-action="${action}"${current(action)} title="${label}" aria-label="${label}${count ? ", " + count : ""}">${icon(ico)}<span class="nav-label">${label}</span>${count ? `<span class="nav-count" aria-hidden="true">${count}</span>` : ""}</button>`;
+export function renderHeader(route = { name: "home" }, resultsCount = 0, theme = "light") {
+  const activeCat =
+    route.name === "category"
+      ? route.cat || route.id || ""
+      : route.name === "test" || route.name === "result"
+        ? categoryOf(route.id)?.id || ""
+        : "";
+
+  const catLinks = categories
+    .map((cat) => {
+      const isActive = activeCat === cat.id;
+      return `<button class="hdr-cat${isActive ? " active" : ""}" data-action="open-category" data-cat="${escapeHTML(cat.id)}"${isActive ? ' aria-current="page"' : ""}>${escapeHTML(cat.shortTitle || cat.title)}</button>`;
+    })
+    .join("");
+
+  const isDark = theme === "dark";
+  const themeLabel = isDark ? "Включить светлую тему" : "Включить тёмную тему";
+  const themeIcon = isDark ? "sun" : "moon";
+  const isHome = route.name === "home";
+  const isHistory = route.name === "history";
+  const isSettings = route.name === "settings";
+  const showMobileSubnav = route.name !== "test";
 
   return `<header class="site-header no-print">
     <div class="container header-inner">
-      <button class="brand" data-action="home" aria-label="Профориентация — на главную">
-        <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async"><span>Профориентация</span>
+      <button class="brand${isHome ? " active" : ""}" data-action="home" aria-label="Профориентация — на главную"${isHome ? ' aria-current="page"' : ""}>
+        <span class="brand-badge" aria-hidden="true">
+          <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async">
+        </span>
+        <span class="brand-name">Профориентация</span>
       </button>
-      <nav class="nav" aria-label="Основная навигация">
-        ${navBtn("history", "clipboard-list", "Результаты", resultsCount ? String(resultsCount) : "")}
-        ${navBtn("settings", "settings", "Настройки")}
+
+      <nav class="header-cats" aria-label="Категории методик">
+        ${catLinks}
       </nav>
+
+      <div class="header-actions" role="group" aria-label="Действия и настройки">
+        <button class="hdr-btn hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} title="Результаты" aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}">
+          ${icon("clipboard-list")}
+          <span class="hdr-btn-label">Результаты</span>
+          ${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}
+        </button>
+        <button class="hdr-icon-btn" data-action="toggle-theme" title="${themeLabel}" aria-label="${themeLabel}">
+          ${icon(themeIcon)}
+        </button>
+        <button class="hdr-icon-btn${isSettings ? " active" : ""}" data-action="settings"${isSettings ? ' aria-current="page"' : ""} title="Настройки" aria-label="Настройки">
+          ${icon("settings")}
+        </button>
+      </div>
     </div>
+    ${showMobileSubnav ? `<nav class="header-subnav" aria-label="Категории методик"><div class="container header-subnav-inner">${catLinks}</div></nav>` : ""}
   </header>`;
 }
 
 export function renderFooter() {
-  return `<footer class="footer"><div class="container">
-    <span>Результаты — ориентир, а не приговор</span>
-  </div></footer>`;
+  const year = new Date().getFullYear();
+  return `<footer class="footer no-print">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <button class="brand footer-brand-btn" data-action="home" aria-label="Профориентация — на главную">
+            <span class="brand-badge" aria-hidden="true">
+              <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async">
+            </span>
+            <span class="brand-name">Профориентация</span>
+          </button>
+          <p class="footer-about">20 методик и практик, чтобы понять свои интересы, сильные стороны, стиль работы и проверить карьерные гипотезы.</p>
+          <div class="footer-meta-pills">
+            <span class="footer-pill">Бесплатно</span>
+            <span class="footer-pill">Без регистрации</span>
+          </div>
+        </div>
+
+        <nav class="footer-col" aria-label="Разделы сайта">
+          <div class="footer-heading">Разделы</div>
+          <ul class="footer-list">
+            <li><button class="footer-link" data-action="home">Главная</button></li>
+            <li><button class="footer-link" data-action="open-category" data-cat="interests">Интересы и профессии</button></li>
+            <li><button class="footer-link" data-action="open-category" data-cat="personality">Личность и мышление</button></li>
+            <li><button class="footer-link" data-action="open-category" data-cat="practice">Практики и эксперименты</button></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="Популярные методики">
+          <div class="footer-heading">Популярный старт</div>
+          <ul class="footer-list">
+            <li><button class="footer-link" data-action="open-test" data-id="interests">Профессиональные склонности</button></li>
+            <li><button class="footer-link" data-action="open-test" data-id="holland">Профессиональный тип</button></li>
+            <li><button class="footer-link" data-action="open-test" data-id="matrix">Матрица профессий</button></li>
+            <li><button class="footer-link" data-action="open-test" data-id="biotime">Тест на биовремя</button></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="Сервис и информация">
+          <div class="footer-heading">Сервис</div>
+          <ul class="footer-list">
+            <li><button class="footer-link" data-action="history">Мои результаты</button></li>
+            <li><button class="footer-link" data-action="settings">Настройки и экспорт</button></li>
+            <li><button class="footer-link" data-action="footer-stub" data-label="О проекте">О проекте</button></li>
+            <li><button class="footer-link" data-action="footer-stub" data-label="Обратная связь">Обратная связь</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-copy">
+          <span>© ${year} Профориентация</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>Результаты — ориентир, а не приговор</span>
+        </div>
+        <button class="footer-top-btn" data-action="scroll-top" aria-label="Прокрутить наверх">
+          <span>Наверх</span>${icon("chevron-up")}
+        </button>
+      </div>
+    </div>
+  </footer>`;
 }
 
 export function renderStorageBanner() {
@@ -84,8 +177,8 @@ export function renderStorageBanner() {
 
 export function renderShell(
   content,
-  { route = { name: "home" }, resultsCount = 0, storageOk = true } = {},
+  { route = { name: "home" }, resultsCount = 0, storageOk = true, theme = "light" } = {},
 ) {
   const banner = storageOk ? "" : renderStorageBanner();
-  return `${renderHeader(route, resultsCount)}<main id="main" tabindex="-1"><div class="container">${banner}${content}</div></main>${renderFooter()}`;
+  return `${renderHeader(route, resultsCount, theme)}<main id="main" tabindex="-1"><div class="container">${banner}${content}</div></main>${renderFooter()}`;
 }

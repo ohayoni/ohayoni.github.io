@@ -93,7 +93,10 @@ function applyTheme() {
 
 if (darkQuery && darkQuery.addEventListener) {
   darkQuery.addEventListener("change", () => {
-    if (state.theme === "system") applyTheme();
+    if (state.theme === "system") {
+      applyTheme();
+      renderCurrent();
+    }
   });
 }
 
@@ -266,6 +269,7 @@ function mountHtml(content, opts = {}) {
     route,
     resultsCount: state.results.length,
     storageOk,
+    theme: resolvedTheme(),
   });
   if (opts.focus) {
     const node = $(opts.focus);
@@ -603,6 +607,18 @@ const actions = {
     state.theme = el.dataset.value;
     persistNow();
     renderCurrent();
+  },
+  "toggle-theme"() {
+    state.theme = resolvedTheme() === "dark" ? "light" : "dark";
+    persistNow();
+    renderCurrent();
+  },
+  "scroll-top"() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  "footer-stub"(el) {
+    const label = el.dataset.label || "Раздел";
+    showToast(`${label} — скоро появится`);
   },
   "ws-toggle"(el, meta) {
     if (!meta || meta.kind !== "workshop") return;

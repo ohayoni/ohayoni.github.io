@@ -3,12 +3,17 @@ import { escapeHTML, formatDate, icon } from "../utils.js";
 
 export function renderHistory(results, getLeadSummary) {
   if (!results.length) {
-    return `<h1 style="font-size:22px;margin-bottom:8px">Результаты</h1>
-      <div class="card"><div class="empty">
-        <div class="big" aria-hidden="true">${icon("clipboard-list")}</div>
-        <div>Пока пусто</div>
-        <p class="small" style="margin-top:8px">Пройдите любую методику до конца — результат появится здесь сам.</p>
-        <button class="btn btn-primary" data-action="home" style="margin-top:12px">${icon("layout-grid")} К методикам</button>
+    return `<h1 style="font-size:22px;margin-bottom:14px">Результаты</h1>
+      <div class="card"><div class="empty empty-illustrated">
+        <div class="empty-art" aria-hidden="true">
+          <img src="assets/owl-empty-results.webp" alt="" width="360" height="360" decoding="async">
+        </div>
+        <div class="empty-title">Пока нет сохранённых результатов</div>
+        <p class="small muted empty-desc">Пройдите любую методику до конца — итог и рекомендации появятся здесь автоматически.</p>
+        <div class="wrap" style="justify-content:center;margin-top:16px">
+          <button class="btn btn-primary" data-action="open-test" data-id="interests">${icon("play")} Начать со склонностей</button>
+          <button class="btn btn-outline" data-action="home">${icon("layout-grid")} Все категории</button>
+        </div>
       </div></div>`;
   }
 

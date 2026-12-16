@@ -11,6 +11,7 @@ const metadata = [
   {
     id: "interests",
     icon: "compass",
+    image: "assets/test-interests.webp",
     kind: "choice",
     title: "Профессиональные склонности",
     meta: "24 вопроса · по Л. Йовайши",
@@ -38,6 +39,7 @@ const metadata = [
   {
     id: "holland",
     icon: "hexagon",
+    image: "assets/test-holland.webp",
     kind: "pairs",
     title: "Профессиональный тип личности",
     meta: "30 пар профессий · Холланд и Климов",
@@ -77,6 +79,7 @@ const metadata = [
   {
     id: "matrix",
     icon: "grid-3x3",
+    image: "assets/test-matrix.webp",
     kind: "matrix",
     title: "Матрица выбора профессии",
     meta: "64 сочетания · около 200 профессий",
@@ -86,6 +89,7 @@ const metadata = [
   {
     id: "motives",
     icon: "trophy",
+    image: "assets/test-motives.webp",
     kind: "tournament",
     title: "Лучший мотив деятельности",
     meta: "16 мотивов · выбор из пар",
@@ -95,6 +99,7 @@ const metadata = [
   {
     id: "calling",
     icon: "sparkles",
+    image: "assets/test-calling.webp",
     kind: "reflection",
     title: "Призвание",
     meta: "упражнение на размышление",
