@@ -102,9 +102,12 @@ export function renderHome(state, getLeadName) {
       </div></div>`
     : "";
 
-  return `<section class="hero">
-      <h1>Какая профессия вам подойдёт?</h1>
-      <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
+  return `<section class="hero hero-banner fade">
+      <div class="hero-copy">
+        <h1>Какая профессия вам подойдёт?</h1>
+        <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
+      </div>
+      <img class="hero-art" src="picture.jpeg" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
     </section>
     <div class="grid-cats">${categories.map((c) => renderCategoryCard(c, state)).join("")}</div>
     ${profileBlock}
