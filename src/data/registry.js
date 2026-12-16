@@ -1,0 +1,213 @@
+const metadata = [
+  {
+    id: "thinking",
+    icon: "brain",
+    kind: "binary",
+    title: "Тип мышления",
+    meta: "40 вопросов · по Г. Резапкиной",
+    brief: "Каким мышлением вы пользуетесь чаще всего.",
+    totalSteps: 40,
+  },
+  {
+    id: "interests",
+    icon: "compass",
+    kind: "choice",
+    title: "Профессиональные склонности",
+    meta: "24 вопроса · по Л. Йовайши",
+    brief: "К чему вас тянет: люди, наука, практика, творчество, риск или расчёты.",
+    totalSteps: 24,
+  },
+  {
+    id: "seven-radicals",
+    icon: "drama",
+    kind: "choice",
+    isNew: true,
+    title: "7 радикалов — по методу Пономаренко",
+    meta: "42 вопроса · по методу В. В. Пономаренко · вопросы Testometrika",
+    brief:
+      "Семь черт характера: от демонстративности до эмпатии. Вопросы — Testometrika; расчёт — локальная интерпретация, не ключ источника. Не оригинальный тест Пономаренко, не диагноз.",
+    totalSteps: 42,
+  },
+  {
+    id: "leonhard",
+    icon: "drama",
+    kind: "binary",
+    title: "Тип личности (акцентуации)",
+    meta: "88 вопросов · К. Леонгард",
+    brief: "Какие черты характера у вас ярче и что выматывает.",
+    totalSteps: 88,
+  },
+  {
+    id: "holland",
+    icon: "hexagon",
+    kind: "pairs",
+    title: "Профессиональный тип личности",
+    meta: "30 пар профессий · Холланд и Климов",
+    brief: "Из каждой пары выберите профессию, которая нравится больше.",
+    totalSteps: 30,
+  },
+  {
+    id: "belbin",
+    icon: "users",
+    kind: "points",
+    pointsPer: 10,
+    resultType: "belbin",
+    title: "Командные роли",
+    meta: "7 блоков по 10 баллов · Р. М. Белбин",
+    brief: "Какую роль вы играете в команде и что можете ей дать.",
+    totalSteps: 7,
+  },
+  {
+    id: "emotional-intelligence",
+    icon: "heart-pulse",
+    kind: "binary",
+    title: "Эмоциональный интеллект",
+    meta: "30 утверждений · опросник EQ Н. Холла",
+    brief:
+      "Оцените самосознание, самоконтроль, самомотивацию, эмпатию и навыки взаимодействия.",
+    totalSteps: 30,
+  },
+  {
+    id: "temperament",
+    icon: "waves",
+    kind: "binary",
+    resultType: "temperament",
+    title: "Определение темперамента",
+    meta: "40 вопросов · Г. Айзенк в модификации Г. Резапкиной",
+    brief:
+      "Оцените общительность, эмоциональные реакции и ориентировочный тип темперамента по схеме методики.",
+    totalSteps: 40,
+  },
+  {
+    id: "matrix",
+    icon: "grid-3x3",
+    kind: "matrix",
+    title: "Матрица выбора профессии",
+    meta: "64 сочетания · около 200 профессий",
+    brief: "Выберите, с чем и как хотите работать.",
+    totalSteps: 1,
+  },
+  {
+    id: "motives",
+    icon: "trophy",
+    kind: "tournament",
+    title: "Лучший мотив деятельности",
+    meta: "16 мотивов · выбор из пар",
+    brief: "Что для вас главное при выборе профессии.",
+    totalSteps: 15,
+  },
+  {
+    id: "calling",
+    icon: "sparkles",
+    kind: "reflection",
+    title: "Призвание",
+    meta: "упражнение на размышление",
+    brief: "Спокойно подумайте, что вас по-настоящему зовёт.",
+    totalSteps: 1,
+  },
+  {
+    id: "hybrid-lab",
+    icon: "git-merge",
+    kind: "workshop",
+    workshop: "hybrid",
+    badge: "Практика",
+    title: "Скрещиваем ежа и ужа",
+    meta: "Гибридная профессия из навыков",
+    brief:
+      "Соедините разные интересы, придумайте продукт и сформулируйте ценность сочетания.",
+    totalSteps: 5,
+  },
+  {
+    id: "golden-zone",
+    icon: "venn",
+    kind: "workshop",
+    workshop: "golden-zone",
+    badge: "Практика",
+    title: "Золотая зона: диаграмма Венна",
+    meta: "Интересы × рынок × сильные стороны",
+    brief:
+      "Найдите пересечение того, что нравится, за что платят и что у вас получается.",
+    totalSteps: 3,
+  },
+  {
+    id: "t-shaped",
+    icon: "t-shape",
+    kind: "workshop",
+    workshop: "t-shaped",
+    badge: "Практика",
+    title: "Профиль T-shaped",
+    meta: "Глубина экспертизы и ширина навыков",
+    brief:
+      "Выберите 1–2 глубокие области и набор смежных навыков, которые усиливают друг друга.",
+    totalSteps: 4,
+  },
+  {
+    id: "hybrid-pitch",
+    icon: "message-square-text",
+    kind: "workshop",
+    workshop: "pitch",
+    badge: "Практика",
+    title: "Питч гибридного специалиста",
+    meta: "Представьте сочетание через результат",
+    brief:
+      "Соберите короткое объяснение своей ценности для работодателя на основе проекта и доказательств.",
+    totalSteps: 4,
+  },
+  {
+    id: "career-sprint",
+    icon: "flask-conical",
+    kind: "workshop",
+    workshop: "experiment",
+    badge: "Проверка гипотезы",
+    title: "Карьерный эксперимент на 7 дней",
+    meta: "Проверка идеи небольшими тестами",
+    brief:
+      "Составьте план проверки направления: спрос, разговоры с людьми, прототип и критерий успеха.",
+    totalSteps: 4,
+  },
+  {
+    id: "coping-norman",
+    icon: "life-ring",
+    kind: "choice",
+    isNew: true,
+    title: "Копинг-поведение в стрессовых ситуациях",
+    meta: "48 утверждений · С. Норман, Д. Эндлер, Д. Джеймс, М. Паркер (адаптация Т.А. Крюковой)",
+    brief:
+      "Определите, как вы обычно реагируете на стресс: решаете проблему, переживаете эмоции, избегаете, отвлекаетесь или ищете поддержку.",
+    totalSteps: 48,
+  },
+  {
+    id: "coping-lazarus",
+    icon: "branching-path",
+    kind: "choice",
+    isNew: true,
+    title: "Копинг-тест Лазаруса",
+    meta: "50 утверждений · Р. Лазарус, С. Фолкман (адаптация Т.Л. Крюковой, Е.В. Куфтяк, М.С. Замышляевой)",
+    brief:
+      "Восемь стратегий совладания с трудными жизненными ситуациями: от конфронтации и планирования до переоценки и избегания.",
+    totalSteps: 50,
+  },
+  {
+    id: "thomas",
+    icon: "handshake",
+    kind: "pairs",
+    isNew: true,
+    title: "Тест описания поведения Томаса",
+    meta: "30 пар утверждений · К. Томас",
+    brief:
+      "Определите ведущие стратегии поведения в конфликтных ситуациях: соперничество, сотрудничество, компромисс, избегание или приспособление.",
+    totalSteps: 30,
+  },
+];
+
+export const registry = metadata.map((item) => ({
+  ...item,
+  loader: () =>
+    item.kind === "workshop"
+      ? import("../tests/workshops.js").then((module) => ({
+          default: module.workshops.find((test) => test.id === item.id),
+        }))
+      : import(`../tests/${item.id}.js`),
+}));
+
+export const getTest = (id) => registry.find((item) => item.id === id);

@@ -1,0 +1,161 @@
+/* tokens: CSS-переменные тем, сброс, типографика, ключевые кадры */
+*,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+
+:root {
+  --radius: 0.625rem;
+  --bg: #ffffff;
+  --fg: #09090b;
+  --card: #ffffff;
+  --card-fg: #09090b;
+  --muted: #f4f4f5;
+  --muted-fg: #71717a;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --primary: #18181b;
+  --primary-fg: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-fg: #18181b;
+  --accent: #f4f4f5;
+  --accent-fg: #18181b;
+  --destructive: #ef4444;
+  --destructive-fg: #fafafa;
+  --ring: #a1a1aa;
+  --success: #16a34a;
+  --warning: #d97706;
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
+  --chart-3: #db2777;
+  --chart-4: #ea580c;
+  --chart-5: #0891b2;
+  --chart-6: #16a34a;
+  --chart-7: #ca8a04;
+  --chart-8: #64748b;
+  --chart-9: #dc2626;
+  --chart-10: #4f46e5;
+  --shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+[data-theme="dark"] {
+  --bg: #09090b;
+  --fg: #fafafa;
+  --card: #0f0f11;
+  --card-fg: #fafafa;
+  --muted: #1c1c1f;
+  --muted-fg: #a1a1aa;
+  --border: #27272a;
+  --input: #27272a;
+  --primary: #fafafa;
+  --primary-fg: #18181b;
+  --secondary: #27272a;
+  --secondary-fg: #fafafa;
+  --accent: #27272a;
+  --accent-fg: #fafafa;
+  --destructive: #991b1b;
+  --destructive-fg: #fafafa;
+  --ring: #52525b;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --chart-1: #60a5fa;
+  --chart-2: #a78bfa;
+  --chart-3: #f472b6;
+  --chart-4: #fb923c;
+  --chart-5: #22d3ee;
+  --chart-6: #4ade80;
+  --chart-7: #facc15;
+  --chart-8: #94a3b8;
+  --chart-9: #f87171;
+  --chart-10: #818cf8;
+  --shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: auto;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.2s, color 0.2s;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 0.75em;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes newGradientBorder {
+  from {
+    background-position: 0 0, 0% 50%;
+  }
+  to {
+    background-position: 0 0, 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
