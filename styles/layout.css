@@ -53,15 +53,12 @@
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
-  background: var(--primary);
-  color: var(--primary-fg);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 700;
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .nav {

@@ -62,7 +62,7 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0) {
   return `<header class="site-header no-print">
     <div class="container header-inner">
       <button class="brand" data-action="home" aria-label="Профориентация — на главную">
-        <span class="brand-mark" aria-hidden="true">П</span><span>Профориентация</span>
+        <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async"><span>Профориентация</span>
       </button>
       <nav class="nav" aria-label="Основная навигация">
         ${navBtn("history", "clipboard-list", "Результаты", resultsCount ? String(resultsCount) : "")}
