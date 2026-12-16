@@ -111,11 +111,13 @@ export function renderQuestionsTest(test, state, uiState) {
 
   const keysHint =
     test.kind === "choice"
-      ? question.options && question.options.length <= 3
-        ? "1 / 2 / 3"
-        : question.options && question.options.length === 4
-          ? "1 / 2 / 3 / 4"
-          : "1 / 2 / 3 / 4 / 5"
+      ? question.options && question.options.length <= 2
+        ? "1 / 2"
+        : question.options && question.options.length === 3
+          ? "1 / 2 / 3"
+          : question.options && question.options.length === 4
+            ? "1 / 2 / 3 / 4"
+            : "1 / 2 / 3 / 4 / 5"
       : "1 / 2";
 
   const promptText =

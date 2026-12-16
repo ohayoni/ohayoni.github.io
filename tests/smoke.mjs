@@ -12,7 +12,7 @@ import { renderHistory } from "../src/ui/history.js";
 import { renderSettings } from "../src/ui/settings.js";
 
 // 1. Проверяем целостность реестра и категорий
-assert.equal(registry.length, 19);
+assert.equal(registry.length, 20);
 assert.equal(categories.length, 3);
 const catTestIds = categories.flatMap((c) => c.tests);
 assert.equal(new Set(catTestIds).size, registry.length);
@@ -36,7 +36,7 @@ const mainSource = fs.readFileSync(new URL("../src/main.js", import.meta.url), "
 assert.ok(!/^\s*import\s+.*["']\.\/tests\//m.test(mainSource), "main.js must not statically import src/tests/*");
 assert.ok(!/^\s*import\s+.*["']\.\/share\.js["']/m.test(mainSource), "main.js must not statically import src/share.js");
 
-// 4. Проверяем загрузку, расчёт и рендер всех 19 методик
+// 4. Проверяем загрузку, расчёт и рендер всех 20 методик
 const sampleWorkshopAnswers = {
   hybrid: {
     skills: [SKILLS[0], SKILLS[1], SKILLS[2]],
