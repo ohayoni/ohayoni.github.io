@@ -297,7 +297,7 @@ export default {
       `<p><b>Ориентировочный ритм дня:</b></p>` +
       `<ul style="padding-left:20px;margin:0 0 12px">${scheduleRows}</ul>` +
       `<p><b>В работе и карьере:</b> ${profile.work}</p>` +
-      `<p class="muted small">По методике Майкла Бреуса («Всегда вовремя» / Bio-Time Quiz, 2016; русский перевод Е. Петровой, 2017; текст вопросов сверен с <a href="https://psytests.org/quiz/biotime.html" target="_blank" rel="noopener noreferrer">psytests.org</a>). Результат — практический ориентир для настройки режима дня, а не медицинский диагноз.</p>`;
+      `<p class="muted small">По методике Майкла Бреуса («Всегда вовремя» / Bio-Time Quiz, 2016; русский перевод Е. Петровой, 2017).</p>`;
 
     return {
       chronotype: primaryKey,

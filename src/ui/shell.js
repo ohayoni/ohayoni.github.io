@@ -74,7 +74,6 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0) {
 
 export function renderFooter() {
   return `<footer class="footer"><div class="container">
-    <span>Ответы и результаты хранятся локально в браузере. Обезличенная статистика посещений собирается аналитикой, если она подключена.</span>
     <span>Результаты — ориентир, а не приговор</span>
   </div></footer>`;
 }

@@ -115,7 +115,6 @@ function renderWorkshopResult(test, computed, rid) {
       <div class="ws-timeline">${(computed.steps || []).map((step) => `<div><b>${escapeHTML(step.day)}</b><span><strong>${escapeHTML(step.title)}</strong><br>${escapeHTML(step.body)}</span></div>`).join("")}</div>
     </div>
     <div class="result-block"><h3>Статус проверок</h3><div class="ws-check-list">${checksHtml}</div></div>
-    <p class="small muted" style="margin-top:16px">Результат эксперимента помогает решить, что делать дальше, но не является гарантией трудоустройства или коммерческого спроса.</p>
   </div></div>`;
 }
 
