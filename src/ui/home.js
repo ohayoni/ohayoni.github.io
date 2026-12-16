@@ -11,7 +11,7 @@ function latestResult(state, testId) {
 function renderCategoryCard(category, state) {
   const items = category.tests.map(getTest).filter(Boolean);
   const done = items.filter((item) => isComplete(item, state)).length;
-  const hasNew = items.some((item) => item.isNew);
+  const newCount = items.filter((item) => item.isNew).length;
   const percent = items.length ? Math.round((done / items.length) * 100) : 0;
 
   return `<button class="cat-card fade" style="--cat:${category.color}" data-action="open-category" data-cat="${escapeHTML(category.id)}" aria-label="${escapeHTML(category.title)}: ${pluralMethods(items.length)}, пройдено ${done}">
@@ -21,7 +21,7 @@ function renderCategoryCard(category, state) {
       <span class="cat-desc">${escapeHTML(category.brief)}</span>
       <span class="cat-foot">
         <span class="cat-count">${pluralMethods(items.length)} · пройдено ${done}</span>
-        ${hasNew ? '<span class="badge badge-new">Новинки</span>' : ""}
+        ${newCount ? `<span class="badge badge-new">${newCount > 1 ? "Новинки" : "Новинка"}</span>` : ""}
         <span class="cat-bar" aria-hidden="true"><i style="width:${percent}%"></i></span>
       </span>
     </span>

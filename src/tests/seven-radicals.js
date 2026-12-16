@@ -3,7 +3,6 @@ export default {
         id: "seven-radicals",
         icon: "drama",
         kind: "choice",
-        isNew: !0,
         title: "7 радикалов — по методу Пономаренко",
         meta: "42 вопроса · по методу В. В. Пономаренко · вопросы Testometrika",
         brief:

@@ -3,7 +3,6 @@ export default {
         icon: "handshake",
         kind: "pairs",
         pairPrompt: "Какое утверждение точнее описывает ваше поведение?",
-        isNew: !0,
         title: "Тест описания поведения Томаса",
         meta: "30 пар утверждений · К. Томас",
         brief:

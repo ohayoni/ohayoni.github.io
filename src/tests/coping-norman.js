@@ -2,7 +2,6 @@ export default {
         id: "coping-norman",
         icon: "life-ring",
         kind: "choice",
-        isNew: !0,
         title: "Копинг-поведение в стрессовых ситуациях",
         meta: "48 утверждений · С. Норман, Д. Эндлер, Д. Джеймс, М. Паркер (адаптация Т.А. Крюковой)",
         brief:

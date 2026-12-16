@@ -2,7 +2,6 @@ export default {
         id: "coping-lazarus",
         icon: "branching-path",
         kind: "choice",
-        isNew: !0,
         title: "Копинг-тест Лазаруса",
         meta: "50 утверждений · Р. Лазарус, С. Фолкман (адаптация Т.Л. Крюковой, Е.В. Куфтяк, М.С. Замышляевой)",
         brief:

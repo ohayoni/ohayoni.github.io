@@ -21,7 +21,6 @@ const metadata = [
     id: "seven-radicals",
     icon: "drama",
     kind: "choice",
-    isNew: true,
     title: "7 радикалов — по методу Пономаренко",
     meta: "42 вопроса · по методу В. В. Пономаренко · вопросы Testometrika",
     brief:
@@ -169,7 +168,6 @@ const metadata = [
     id: "coping-norman",
     icon: "life-ring",
     kind: "choice",
-    isNew: true,
     title: "Копинг-поведение в стрессовых ситуациях",
     meta: "48 утверждений · С. Норман, Д. Эндлер, Д. Джеймс, М. Паркер (адаптация Т.А. Крюковой)",
     brief:
@@ -180,7 +178,6 @@ const metadata = [
     id: "coping-lazarus",
     icon: "branching-path",
     kind: "choice",
-    isNew: true,
     title: "Копинг-тест Лазаруса",
     meta: "50 утверждений · Р. Лазарус, С. Фолкман (адаптация Т.Л. Крюковой, Е.В. Куфтяк, М.С. Замышляевой)",
     brief:
@@ -191,7 +188,6 @@ const metadata = [
     id: "thomas",
     icon: "handshake",
     kind: "pairs",
-    isNew: true,
     title: "Тест описания поведения Томаса",
     meta: "30 пар утверждений · К. Томас",
     brief:
