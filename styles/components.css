@@ -74,11 +74,24 @@
 }
 
 .card {
-  background: var(--card);
+  position: relative;
+  isolation: isolate;
+  padding: var(--card-pad);
+  background: var(--card-frame-bg);
   color: var(--card-fg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: var(--card-pad);
+  z-index: -1;
+  border-radius: var(--card-inner-radius);
+  background: var(--card-surface);
+  border: 1px solid var(--card-inner-border);
+  pointer-events: none;
 }
 .card-header {
   padding: 20px 20px 0;
@@ -225,7 +238,7 @@
   white-space: nowrap;
 }
 .question-card {
-  padding: 26px;
+  padding: calc(var(--card-pad) + 24px);
 }
 .q-num {
   font-size: 12px;
@@ -266,8 +279,8 @@
   text-align: left;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  border-radius: var(--card-inner-radius);
+  background: var(--card-inset-bg);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -389,10 +402,10 @@
 }
 
 .lead-box {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-inner-border);
+  border-radius: var(--card-inner-radius);
   padding: 18px;
-  background: var(--muted);
+  background: var(--card-inset-bg);
 }
 .lead-box h3 {
   font-size: 17px;
@@ -450,11 +463,23 @@
 }
 
 .matrix-result {
+  position: relative;
+  isolation: isolate;
   margin-top: 20px;
-  padding: 20px;
+  padding: calc(var(--card-pad) + 18px);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--muted);
+  border-radius: var(--card-radius);
+  background: var(--card-frame-bg);
+}
+.matrix-result::before {
+  content: "";
+  position: absolute;
+  inset: var(--card-pad);
+  z-index: -1;
+  border-radius: var(--card-inner-radius);
+  background: var(--card-surface-deep);
+  border: 1px solid var(--card-inner-border);
+  pointer-events: none;
 }
 .matrix-table {
   width: 100%;
@@ -579,18 +604,22 @@ input[type="text"]:focus {
 
 dialog {
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  border-radius: var(--card-radius);
+  background: var(--card-frame-bg);
   color: var(--card-fg);
-  padding: 0;
+  padding: var(--card-pad);
   max-width: min(420px, calc(100vw - 32px));
   box-shadow: 0 20px 50px #0000004d;
 }
 dialog::backdrop {
   background: #00000073;
+  backdrop-filter: blur(4px);
 }
 dialog form {
   padding: 20px;
+  border-radius: var(--card-inner-radius);
+  background: var(--card-surface);
+  border: 1px solid var(--card-inner-border);
 }
 dialog p {
   margin: 0 0 18px;
@@ -673,7 +702,7 @@ dialog p {
 
 @media (max-width: 620px) {
   .question-card {
-    padding: 18px;
+    padding: calc(var(--card-pad) + 16px);
   }
   .q-text {
     font-size: 17px;

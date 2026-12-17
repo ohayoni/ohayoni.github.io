@@ -81,19 +81,21 @@ function renderTestCard(item, state, options = {}) {
     : `<div class="tc-art-stage" aria-hidden="true">${icon(item.icon, "tc-art-ico")}</div>`;
 
   return `<article class="card test-card fade has-art${hasArt ? "" : " has-icon-art"}${isWide ? " tc-wide" : ""}${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
-    ${visual}
-    <div class="tc-overlay">
-      <div class="tc-top-row">
-        <span class="tc-meta-pill" title="${escapeHTML(item.meta)}">${escapeHTML(item.meta)}</span>
-        ${badgesHtml ? `<span class="tc-badges">${badgesHtml}</span>` : ""}
-      </div>
-      <div class="tc-overlay-body">
-        <h3><button type="button" class="tc-title-link" data-action="${primaryAction}" data-id="${escapeHTML(item.id)}">${escapeHTML(item.title)}</button></h3>
-        <p class="tc-body">${escapeHTML(item.brief)}</p>
-        ${inProgress && !complete ? `<div class="tc-progress">${renderProgress(doneSteps, total)}</div>` : ""}
-        <div class="tc-foot">
-          <div class="tc-actions">${actions}</div>
-          ${footMeta}
+    <div class="tc-inner">
+      ${visual}
+      <div class="tc-overlay">
+        <div class="tc-top-row">
+          <span class="tc-meta-pill" title="${escapeHTML(item.meta)}">${escapeHTML(item.meta)}</span>
+          ${badgesHtml ? `<span class="tc-badges">${badgesHtml}</span>` : ""}
+        </div>
+        <div class="tc-overlay-body">
+          <h3><button type="button" class="tc-title-link" data-action="${primaryAction}" data-id="${escapeHTML(item.id)}">${escapeHTML(item.title)}</button></h3>
+          <p class="tc-body">${escapeHTML(item.brief)}</p>
+          ${inProgress && !complete ? `<div class="tc-progress">${renderProgress(doneSteps, total)}</div>` : ""}
+          <div class="tc-foot">
+            <div class="tc-actions">${actions}</div>
+            ${footMeta}
+          </div>
         </div>
       </div>
     </div>
@@ -127,26 +129,30 @@ export function renderHome(state, getLeadName) {
     : "";
 
   return `<section class="hero hero-banner fade">
-      <div class="hero-copy">
-        <h1>Какая профессия вам подойдёт?</h1>
-        <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1>Какая профессия вам подойдёт?</h1>
+          <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
+        </div>
+        <img class="hero-art" src="picture.jpeg" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
       </div>
-      <img class="hero-art" src="picture.jpeg" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
     </section>
     <div class="grid-cats">${categories.map((c) => renderCategoryCard(c, state)).join("")}</div>
     ${profileBlock}
     <section class="card guide-card fade" style="margin-top:24px" aria-labelledby="guide-title">
-      <div class="guide-visual" aria-hidden="true">
-        <img class="guide-img" src="assets/owl-guide.webp" alt="" width="360" height="360" loading="lazy" decoding="async">
-      </div>
-      <div class="guide-body">
-        <h2 id="guide-title">С чего начать</h2>
-        <p class="small muted">Начните с интересов и склонностей — они дают самую широкую картину. Затем уточните выбор «Матрицей профессий» и «Типом мышления». Правильных ответов нет — отвечайте честно.</p>
-        <div class="guide-links">
-          <button class="guide-chip" data-action="open-test" data-id="interests"><span>1. Склонности</span>${icon("arrow-right")}</button>
-          <button class="guide-chip" data-action="open-test" data-id="holland"><span>2. Профессиональный тип</span>${icon("arrow-right")}</button>
-          <button class="guide-chip" data-action="open-test" data-id="matrix"><span>3. Матрица профессий</span>${icon("arrow-right")}</button>
-          <button class="guide-chip" data-action="open-test" data-id="thinking"><span>4. Тип мышления</span>${icon("arrow-right")}</button>
+      <div class="guide-inner">
+        <div class="guide-visual" aria-hidden="true">
+          <img class="guide-img" src="assets/owl-guide.webp" alt="" width="360" height="360" loading="lazy" decoding="async">
+        </div>
+        <div class="guide-body">
+          <h2 id="guide-title">С чего начать</h2>
+          <p class="small muted">Начните с интересов и склонностей — они дают самую широкую картину. Затем уточните выбор «Матрицей профессий» и «Типом мышления». Правильных ответов нет — отвечайте честно.</p>
+          <div class="guide-links">
+            <button class="guide-chip" data-action="open-test" data-id="interests"><span>1. Склонности</span>${icon("arrow-right")}</button>
+            <button class="guide-chip" data-action="open-test" data-id="holland"><span>2. Профессиональный тип</span>${icon("arrow-right")}</button>
+            <button class="guide-chip" data-action="open-test" data-id="matrix"><span>3. Матрица профессий</span>${icon("arrow-right")}</button>
+            <button class="guide-chip" data-action="open-test" data-id="thinking"><span>4. Тип мышления</span>${icon("arrow-right")}</button>
+          </div>
         </div>
       </div>
     </section>`;
@@ -160,17 +166,19 @@ export function renderCategory(category, state) {
 
   return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="home">${icon("arrow-left")} Все категории</button></div>
     <section class="hero-banner cat-hero fade" style="--cat:${category.color}">
-      <div class="hero-copy cat-hero-copy">
-        <div class="cat-hero-meta">
-          <span>${pluralMethods(items.length)}</span>
-          <span aria-hidden="true">·</span>
-          <span>пройдено ${done} из ${items.length}</span>
+      <div class="hero-inner cat-hero-inner">
+        <div class="hero-copy cat-hero-copy">
+          <div class="cat-hero-meta">
+            <span>${pluralMethods(items.length)}</span>
+            <span aria-hidden="true">·</span>
+            <span>пройдено ${done} из ${items.length}</span>
+          </div>
+          <h1>${escapeHTML(category.title)}</h1>
+          <p>${escapeHTML(category.brief)}</p>
+          <div class="cat-hero-progress" aria-hidden="true"><i style="width:${percent}%"></i></div>
         </div>
-        <h1>${escapeHTML(category.title)}</h1>
-        <p>${escapeHTML(category.brief)}</p>
-        <div class="cat-hero-progress" aria-hidden="true"><i style="width:${percent}%"></i></div>
+        <img class="hero-art cat-hero-art" src="${escapeHTML(category.heroImage)}" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
       </div>
-      <img class="hero-art cat-hero-art" src="${escapeHTML(category.heroImage)}" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
     </section>
     <div class="grid-cards is-visual-grid">${items
       .map((item, idx) => renderTestCard(item, state, { wide: leadWide && idx === 0 }))

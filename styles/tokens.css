@@ -37,6 +37,15 @@
   --chart-9: #dc2626;
   --chart-10: #4f46e5;
   --shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --card-radius: 14px;
+  --card-pad: 5px;
+  --card-inner-radius: 10px;
+  --card-frame-bg: color-mix(in srgb, var(--muted) 72%, var(--card));
+  --card-surface: linear-gradient(180deg, #f8f8fa 0%, #f1f1f5 100%);
+  --card-surface-deep: linear-gradient(180deg, #f8f8fa 0%, #ededf1 58%, #e2e2e8 100%);
+  --card-inner-border: color-mix(in srgb, var(--border) 62%, transparent);
+  --card-inset-bg: color-mix(in srgb, var(--bg) 72%, var(--muted));
+  --card-hover-shadow: 0 12px 28px rgb(0 0 0 / 0.07);
 }
 
 [data-theme="dark"] {
@@ -70,6 +79,12 @@
   --chart-9: #f87171;
   --chart-10: #818cf8;
   --shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --card-frame-bg: color-mix(in srgb, var(--muted) 72%, var(--card));
+  --card-surface: linear-gradient(180deg, #1b1b20 0%, #121215 100%);
+  --card-surface-deep: linear-gradient(180deg, #232329 0%, #17171b 58%, #101013 100%);
+  --card-inner-border: rgb(255 255 255 / 0.06);
+  --card-inset-bg: rgb(255 255 255 / 0.035);
+  --card-hover-shadow: 0 14px 32px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
