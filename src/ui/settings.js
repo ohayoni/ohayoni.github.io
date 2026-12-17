@@ -7,7 +7,7 @@ export function renderSettings(state) {
 
   return `<h1 style="font-size:22px;margin-bottom:18px">Настройки</h1>
 
-    <div class="card">
+    <div class="card card-secondary">
       <div class="card-header">
         <div class="card-title">Тема</div>
         <div class="card-desc">Применяется сразу.</div>
@@ -21,7 +21,7 @@ export function renderSettings(state) {
       </div>
     </div>
 
-    <div class="card" style="margin-top:14px">
+    <div class="card card-secondary" style="margin-top:14px">
       <div class="card-header"><div class="card-title">Вопросы</div></div>
       <div class="card-content">
         <label class="switch-row">
@@ -34,7 +34,7 @@ export function renderSettings(state) {
       </div>
     </div>
 
-    <div class="card" style="margin-top:14px">
+    <div class="card card-secondary" style="margin-top:14px">
       <div class="card-header">
         <div class="card-title">Данные</div>
       </div>
@@ -53,7 +53,7 @@ export function renderSettings(state) {
       </div>
     </div>
 
-    <div class="card" style="margin-top:14px">
+    <div class="card card-secondary" style="margin-top:14px">
       <div class="card-header"><div class="card-title">О методиках</div></div>
       <div class="card-content small muted">
         <p><b>Матрица профессий</b> — 8 объектов труда × 8 видов деятельности, около 200 профессий.</p>

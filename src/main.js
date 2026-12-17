@@ -355,14 +355,14 @@ async function handleRoute(incoming) {
     } else {
       let test = loadedTests.get(meta.id);
       if (!test) {
-        mountHtml('<div class="card"><div class="empty">Загрузка методики…</div></div>');
+        mountHtml('<div class="card card-secondary"><div class="empty">Загрузка методики…</div></div>');
         try {
           test = await loadTestModule(meta.id);
         } catch (err) {
           console.error(err);
           if (seq !== renderSeq) return;
           mountHtml(
-            '<div class="card"><div class="empty"><p role="alert">Не удалось загрузить методику.</p><button class="btn btn-primary" data-action="home">На главную</button></div></div>',
+            '<div class="card card-secondary"><div class="empty"><p role="alert">Не удалось загрузить методику.</p><button class="btn btn-primary" data-action="home">На главную</button></div></div>',
           );
           return;
         }
@@ -392,14 +392,14 @@ async function handleRoute(incoming) {
       route.rid = record.id;
       let test = loadedTests.get(meta.id);
       if (!test) {
-        mountHtml('<div class="card"><div class="empty">Загрузка результата…</div></div>');
+        mountHtml('<div class="card card-secondary"><div class="empty">Загрузка результата…</div></div>');
         try {
           test = await loadTestModule(meta.id);
         } catch (err) {
           console.error(err);
           if (seq !== renderSeq) return;
           mountHtml(
-            '<div class="card"><div class="empty"><p role="alert">Не удалось загрузить результат.</p><button class="btn btn-primary" data-action="history">К результатам</button></div></div>',
+            '<div class="card card-secondary"><div class="empty"><p role="alert">Не удалось загрузить результат.</p><button class="btn btn-primary" data-action="history">К результатам</button></div></div>',
           );
           return;
         }

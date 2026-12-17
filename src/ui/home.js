@@ -121,7 +121,7 @@ export function renderHome(state, getLeadName) {
     .join("");
 
   const profileBlock = profileRows
-    ? `<div class="card fade" style="margin-top:24px"><div class="card-content">
+    ? `<div class="card card-secondary fade" style="margin-top:24px"><div class="card-content">
         <h2 style="font-size:15px;margin-bottom:6px">Ваш профиль</h2>
         <p class="small muted" style="margin-bottom:8px">Главное из последних результатов. Если тесты сходятся — хороший знак.</p>
         ${profileRows}
@@ -139,7 +139,7 @@ export function renderHome(state, getLeadName) {
     </section>
     <div class="grid-cats">${categories.map((c) => renderCategoryCard(c, state)).join("")}</div>
     ${profileBlock}
-    <section class="card guide-card fade" style="margin-top:24px" aria-labelledby="guide-title">
+    <section class="card guide-card card-secondary fade" style="margin-top:24px" aria-labelledby="guide-title">
       <div class="guide-inner">
         <div class="guide-visual" aria-hidden="true">
           <img class="guide-img" src="assets/owl-guide.webp" alt="" width="360" height="360" loading="lazy" decoding="async">

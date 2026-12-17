@@ -187,7 +187,7 @@ export function renderResultBody(test, computed, rid = "") {
 
   const belbinLegend =
     test.resultType === "belbin"
-      ? `<div class="card role-legend-card" style="margin-top:16px"><div class="card-content">
+      ? `<div class="card card-secondary role-legend-card" style="margin-top:16px"><div class="card-content">
           <details class="role-legend role-legend--card">
             <summary>${icon("users")} Расшифровка ролей</summary>
             <div class="role-legend-body">

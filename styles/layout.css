@@ -418,6 +418,20 @@ main:focus,
   background: var(--card-surface-deep);
   border-right: 1px solid var(--card-inner-border);
 }
+.card.guide-card.card-secondary {
+  padding: var(--card-sec-pad);
+  background: var(--card-sec-frame-bg);
+  border-color: var(--card-sec-border);
+}
+.card.guide-card.card-secondary .guide-inner {
+  border-radius: var(--card-sec-inner-radius);
+  background: var(--card-sec-surface);
+  border-color: var(--card-sec-inner-border);
+}
+.card.guide-card.card-secondary .guide-visual {
+  background: var(--card-sec-frame-bg);
+  border-color: var(--card-sec-inner-border);
+}
 .guide-img {
   width: 116px;
   height: 116px;

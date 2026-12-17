@@ -78,7 +78,7 @@ export function renderQuestionsTest(test, state, uiState) {
   }
 
   const gridHtml = uiState.showGrid
-    ? `<div class="card no-print" style="margin-bottom:18px">
+    ? `<div class="card card-secondary no-print" style="margin-bottom:18px">
         <div class="card-content" style="padding:16px">
           <div class="row-between">
             <span class="small muted">Отвечено ${doneCount} из ${total}. Закрашенные — с ответом.</span>

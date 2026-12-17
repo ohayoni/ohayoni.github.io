@@ -46,6 +46,12 @@
   --card-inner-border: color-mix(in srgb, var(--border) 62%, transparent);
   --card-inset-bg: color-mix(in srgb, var(--bg) 72%, var(--muted));
   --card-hover-shadow: 0 12px 28px rgb(0 0 0 / 0.07);
+  --card-sec-pad: 3px;
+  --card-sec-inner-radius: 11px;
+  --card-sec-frame-bg: color-mix(in srgb, var(--muted) 32%, transparent);
+  --card-sec-border: color-mix(in srgb, var(--border) 74%, transparent);
+  --card-sec-surface: color-mix(in srgb, var(--card) 92%, var(--muted));
+  --card-sec-inner-border: color-mix(in srgb, var(--border) 46%, transparent);
 }
 
 [data-theme="dark"] {
@@ -85,6 +91,10 @@
   --card-inner-border: rgb(255 255 255 / 0.06);
   --card-inset-bg: rgb(255 255 255 / 0.035);
   --card-hover-shadow: 0 14px 32px rgb(0 0 0 / 0.45);
+  --card-sec-frame-bg: color-mix(in srgb, var(--muted) 30%, transparent);
+  --card-sec-border: color-mix(in srgb, var(--border) 68%, transparent);
+  --card-sec-surface: #101013;
+  --card-sec-inner-border: rgb(255 255 255 / 0.035);
   color-scheme: dark;
 }
 

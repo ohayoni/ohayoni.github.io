@@ -92,6 +92,17 @@
   border: 1px solid var(--card-inner-border);
   pointer-events: none;
 }
+.card-secondary {
+  padding: var(--card-sec-pad);
+  background: var(--card-sec-frame-bg);
+  border-color: var(--card-sec-border);
+}
+.card-secondary::before {
+  inset: var(--card-sec-pad);
+  border-radius: var(--card-sec-inner-radius);
+  background: var(--card-sec-surface);
+  border-color: var(--card-sec-inner-border);
+}
 .card-header {
   padding: 20px 20px 0;
 }
