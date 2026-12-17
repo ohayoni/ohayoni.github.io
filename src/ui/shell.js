@@ -85,16 +85,15 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
         <span class="brand-name">Профориентация</span>
       </button>
 
-      <nav class="header-cats" aria-label="Категории методик">
+      <nav class="header-cats" aria-label="Основная навигация">
         ${catLinks}
+        <span class="hdr-sep" aria-hidden="true"></span>
+        <button class="hdr-cat hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}">
+          <span>Результаты</span>${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}
+        </button>
       </nav>
 
-      <div class="header-actions" role="group" aria-label="Действия и настройки">
-        <button class="hdr-btn hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} title="Результаты" aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}">
-          ${icon("clipboard-list")}
-          <span class="hdr-btn-label">Результаты</span>
-          ${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}
-        </button>
+      <div class="header-actions" role="group" aria-label="Настройки и тема">
         <button class="hdr-icon-btn" data-action="toggle-theme" title="${themeLabel}" aria-label="${themeLabel}">
           ${icon(themeIcon)}
         </button>
@@ -103,7 +102,7 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
         </button>
       </div>
     </div>
-    ${showMobileSubnav ? `<nav class="header-subnav" aria-label="Категории методик"><div class="container header-subnav-inner">${catLinks}</div></nav>` : ""}
+    ${showMobileSubnav ? `<nav class="header-subnav" aria-label="Основная навигация"><div class="container header-subnav-inner">${catLinks}<button class="hdr-cat hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}"><span>Результаты</span>${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}</button></div></nav>` : ""}
   </header>`;
 }
 
@@ -137,7 +136,7 @@ export function renderFooter() {
         </nav>
 
         <nav class="footer-col" aria-label="Популярные методики">
-          <div class="footer-heading">Популярный старт</div>
+          <div class="footer-heading">Популярное</div>
           <ul class="footer-list">
             <li><button class="footer-link" data-action="open-test" data-id="interests">Профессиональные склонности</button></li>
             <li><button class="footer-link" data-action="open-test" data-id="holland">Профессиональный тип</button></li>

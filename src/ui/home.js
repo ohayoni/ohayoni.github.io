@@ -15,21 +15,24 @@ function renderCategoryCard(category, state) {
   const percent = items.length ? Math.round((done / items.length) * 100) : 0;
 
   return `<button class="cat-card fade" style="--cat:${category.color}" data-action="open-category" data-cat="${escapeHTML(category.id)}" aria-label="${escapeHTML(category.title)}: ${pluralMethods(items.length)}, пройдено ${done}">
-    <span class="cat-visual" aria-hidden="true">
-      <img class="cat-img" src="${escapeHTML(category.cardImage)}" alt="" width="360" height="360" loading="lazy" decoding="async">
+    <span class="cat-inner">
+      <span class="cat-media" aria-hidden="true">
+        <img class="cat-img" src="${escapeHTML(category.cardImage)}" alt="" width="360" height="360" loading="lazy" decoding="async">
+      </span>
+      <span class="cat-scrim" aria-hidden="true"></span>
       ${newCount ? `<span class="badge badge-new cat-visual-badge">${newCount > 1 ? "Новинки" : "Новинка"}</span>` : ""}
-    </span>
-    <span class="cat-main">
-      <span class="cat-head-row">
+      <span class="cat-content">
         <span class="cat-title">${escapeHTML(category.title)}</span>
-        <span class="cat-arrow" aria-hidden="true">${icon("chevron-right")}</span>
+        <span class="cat-desc">${escapeHTML(category.brief)}</span>
+        <span class="cat-foot">
+          <span class="cat-stats" aria-hidden="true">
+            <span class="cat-stat" title="${pluralMethods(items.length)}">${icon("layout-grid")}<span>${items.length}</span></span>
+            <span class="cat-stat" title="Пройдено ${done}">${icon("circle-check")}<span>${done}</span></span>
+          </span>
+          <span class="cat-cta" aria-hidden="true"><span>Открыть</span>${icon("arrow-right")}</span>
+        </span>
       </span>
-      <span class="cat-desc">${escapeHTML(category.brief)}</span>
-      <span class="cat-foot">
-        <span class="cat-count">${pluralMethods(items.length)} · пройдено ${done}</span>
-        ${newCount ? `<span class="badge badge-new cat-foot-badge">${newCount > 1 ? "Новинки" : "Новинка"}</span>` : ""}
-        <span class="cat-bar" aria-hidden="true"><i style="width:${percent}%"></i></span>
-      </span>
+      ${done > 0 ? `<span class="cat-bar" aria-hidden="true"><i style="width:${percent}%"></i></span>` : ""}
     </span>
   </button>`;
 }
@@ -42,7 +45,7 @@ function renderTestCard(item, state, options = {}) {
   const latest = latestResult(state, item.id);
   const inProgress = doneSteps > 0;
   const hasArt = Boolean(item.image);
-  const isWide = Boolean(hasArt && options.wide);
+  const isWide = Boolean(options.wide);
   const primaryAction = complete ? "open-result" : "open-test";
 
   const statusBadge = complete
@@ -73,42 +76,25 @@ function renderTestCard(item, state, options = {}) {
         ? `<span class="tiny muted tc-foot-meta">${formatDate(latest.date)}</span>`
         : "";
 
-  if (hasArt) {
-    return `<article class="card test-card fade has-art${isWide ? " tc-wide" : ""}${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
-      <img class="tc-cover" src="${escapeHTML(item.image)}" alt="" width="${isWide ? 1280 : 960}" height="${isWide ? 720 : 640}" loading="lazy" decoding="async">
-      <div class="tc-overlay">
-        <div class="tc-top-row">
-          <span class="tc-meta-pill">${escapeHTML(item.meta)}</span>
-          ${badgesHtml ? `<span class="tc-badges">${badgesHtml}</span>` : ""}
-        </div>
-        <div class="tc-overlay-body">
-          <h3><button type="button" class="tc-title-link" data-action="${primaryAction}" data-id="${escapeHTML(item.id)}">${escapeHTML(item.title)}</button></h3>
-          <p class="tc-body">${escapeHTML(item.brief)}</p>
-          ${inProgress && !complete ? `<div class="tc-progress">${renderProgress(doneSteps, total)}</div>` : ""}
-          <div class="tc-foot">
-            <div class="tc-actions">${actions}</div>
-            ${footMeta}
-          </div>
-        </div>
-      </div>
-    </article>`;
-  }
+  const visual = hasArt
+    ? `<img class="tc-cover" src="${escapeHTML(item.image)}" alt="" width="${isWide ? 1280 : 960}" height="${isWide ? 720 : 640}" loading="lazy" decoding="async">`
+    : `<div class="tc-art-stage" aria-hidden="true">${icon(item.icon, "tc-art-ico")}</div>`;
 
-  return `<article class="card test-card fade${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
-    <div class="tc-head">
-      <div class="tc-icon" aria-hidden="true">${icon(item.icon)}</div>
-      ${badgesHtml ? `<span class="tc-badges">${badgesHtml}</span>` : ""}
-    </div>
-    <div class="tc-main">
-      <div class="tc-title-block">
-        <h3><button type="button" class="tc-title-link" data-action="${primaryAction}" data-id="${escapeHTML(item.id)}">${escapeHTML(item.title)}</button></h3>
-        <div class="tc-meta">${escapeHTML(item.meta)}</div>
+  return `<article class="card test-card fade has-art${hasArt ? "" : " has-icon-art"}${isWide ? " tc-wide" : ""}${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
+    ${visual}
+    <div class="tc-overlay">
+      <div class="tc-top-row">
+        <span class="tc-meta-pill" title="${escapeHTML(item.meta)}">${escapeHTML(item.meta)}</span>
+        ${badgesHtml ? `<span class="tc-badges">${badgesHtml}</span>` : ""}
       </div>
-      <div class="tc-body">${escapeHTML(item.brief)}</div>
-      ${inProgress && !complete ? `<div class="tc-progress">${renderProgress(doneSteps, total)}</div>` : ""}
-      <div class="tc-foot">
-        <div class="tc-actions">${actions}</div>
-        ${footMeta}
+      <div class="tc-overlay-body">
+        <h3><button type="button" class="tc-title-link" data-action="${primaryAction}" data-id="${escapeHTML(item.id)}">${escapeHTML(item.title)}</button></h3>
+        <p class="tc-body">${escapeHTML(item.brief)}</p>
+        ${inProgress && !complete ? `<div class="tc-progress">${renderProgress(doneSteps, total)}</div>` : ""}
+        <div class="tc-foot">
+          <div class="tc-actions">${actions}</div>
+          ${footMeta}
+        </div>
       </div>
     </div>
   </article>`;
@@ -170,8 +156,7 @@ export function renderCategory(category, state) {
   const items = category.tests.map(getTest).filter(Boolean);
   const done = items.filter((item) => isComplete(item, state)).length;
   const percent = items.length ? Math.round((done / items.length) * 100) : 0;
-  const allVisual = items.length > 0 && items.every((item) => Boolean(item.image));
-  const leadWide = allVisual && items.length % 2 === 1;
+  const leadWide = items.length % 2 === 1;
 
   return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="home">${icon("arrow-left")} Все категории</button></div>
     <section class="hero-banner cat-hero fade" style="--cat:${category.color}">
@@ -187,7 +172,7 @@ export function renderCategory(category, state) {
       </div>
       <img class="hero-art cat-hero-art" src="${escapeHTML(category.heroImage)}" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
     </section>
-    <div class="grid-cards${allVisual ? " is-visual-grid" : ""}">${items
+    <div class="grid-cards is-visual-grid">${items
       .map((item, idx) => renderTestCard(item, state, { wide: leadWide && idx === 0 }))
       .join("")}</div>`;
 }
