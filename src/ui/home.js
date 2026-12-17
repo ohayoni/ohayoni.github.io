@@ -75,8 +75,7 @@ function renderTestCard(item, state, options = {}) {
 
   if (hasArt) {
     return `<article class="card test-card fade has-art${isWide ? " tc-wide" : ""}${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
-      <img class="tc-cover" src="${escapeHTML(item.image)}" alt="" width="960" height="640" loading="lazy" decoding="async">
-      <div class="tc-scrim" aria-hidden="true"></div>
+      <img class="tc-cover" src="${escapeHTML(item.image)}" alt="" width="${isWide ? 1280 : 960}" height="${isWide ? 720 : 640}" loading="lazy" decoding="async">
       <div class="tc-overlay">
         <div class="tc-top-row">
           <span class="tc-meta-pill">${escapeHTML(item.meta)}</span>
