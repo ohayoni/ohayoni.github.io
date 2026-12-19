@@ -41,8 +41,8 @@
   --card-pad: 5px;
   --card-inner-radius: 10px;
   --card-frame-bg: color-mix(in srgb, var(--muted) 72%, var(--card));
-  --card-surface: #f1f1f5;
-  --card-surface-deep: #e2e2e8;
+  --card-surface: #f8f8fa;
+  --card-surface-deep: #f8f8fa;
   --card-inner-border: color-mix(in srgb, var(--border) 62%, transparent);
   --card-inset-bg: color-mix(in srgb, var(--bg) 72%, var(--muted));
   --card-hover-shadow: 0 12px 28px rgb(0 0 0 / 0.07);
