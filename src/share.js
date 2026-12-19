@@ -3,26 +3,14 @@ import { trackEvent } from "./analytics.js";
 
 export const SIZE = Object.freeze({ width: 1080, height: 1350 });
 
-const CHART_COLORS = [
-  "#2563eb",
-  "#7c3aed",
-  "#db2777",
-  "#ea580c",
-  "#0891b2",
-  "#16a34a",
-  "#ca8a04",
-  "#64748b",
-  "#dc2626",
-  "#4f46e5",
-];
-
 const FONT_STACK = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
 
 let currentShare = null;
 
+// Цвет шкалы берём из токенов темы, чтобы картинка совпадала с интерфейсом
 function chartHex(cssVar) {
   const match = /--chart-(\d+)/.exec(cssVar || "");
-  return (match && CHART_COLORS[Number(match[1]) - 1]) || CHART_COLORS[0];
+  return `var(--chart-${match ? match[1] : 1})`;
 }
 
 function publicUrl() {
@@ -137,197 +125,315 @@ export function formatShareText(data) {
   return lines.join("\n");
 }
 
+function tokenReader() {
+  const probe = document.createElement("div");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText =
+    "position:absolute;left:-9999px;top:0;width:0;height:0;pointer-events:none";
+  document.body.appendChild(probe);
+  return {
+    // Возвращает итоговый цвет токена темы (color-mix тоже разрешается браузером)
+    css(value, fallback) {
+      probe.style.backgroundColor = "";
+      probe.style.backgroundColor = value;
+      const resolved = getComputedStyle(probe).backgroundColor;
+      return resolved && resolved !== "rgba(0, 0, 0, 0)" ? resolved : fallback;
+    },
+    dispose() {
+      probe.remove();
+    },
+  };
+}
+
+function layoutChips(ctx, chips, maxW, gap) {
+  ctx.font = `500 22px ${FONT_STACK}`;
+  const rows = [];
+  let items = [];
+  let used = 0;
+  for (const raw of chips) {
+    const label = wrapLines(ctx, raw, maxW - 36, 1)[0];
+    const w = Math.min(ctx.measureText(label).width + 36, maxW);
+    if (items.length && used + gap + w > maxW) {
+      rows.push(items);
+      items = [];
+      used = 0;
+    }
+    used += (items.length ? gap : 0) + w;
+    items.push({ label, w });
+  }
+  if (items.length) rows.push(items);
+  return rows;
+}
+
 export function renderShareCanvas(data) {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE.width;
   canvas.height = SIZE.height;
   const ctx = canvas.getContext("2d");
+  const tokens = tokenReader();
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, SIZE.width, SIZE.height);
-  ctx.fillStyle = "#18181b";
-  ctx.fillRect(0, 0, SIZE.width, 12);
+  try {
+    const c = (name, fallback) => tokens.css(`var(${name})`, fallback);
+    const C = {
+      bg: c("--bg", "#ffffff"),
+      fg: c("--fg", "#09090b"),
+      mutedFg: c("--muted-fg", "#71717a"),
+      border: c("--border", "#e4e4e7"),
+      card: c("--card", "#ffffff"),
+      frame: c("--card-frame-bg", "#f4f4f5"),
+      surface: c("--card-surface", "#f8f8fa"),
+      innerBorder: c("--card-inner-border", "#e4e4e7"),
+      inset: c("--card-inset-bg", "#fbfbfc"),
+      muted: c("--muted", "#f4f4f5"),
+      primary: c("--primary", "#18181b"),
+      primaryFg: c("--primary-fg", "#fafafa"),
+    };
 
-  // Логотип и шапка карточки
-  ctx.fillStyle = "#18181b";
-  drawRoundRect(ctx, 72, 72, 60, 60, 16);
-  ctx.fill();
-  ctx.fillStyle = "#fafafa";
-  ctx.font = `700 32px ${FONT_STACK}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("П", 102, 104);
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, SIZE.width, SIZE.height);
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#18181b";
-  ctx.font = `600 30px ${FONT_STACK}`;
-  ctx.fillText("Профориентация", 150, 104);
+    // .card — внешняя рамка + внутренняя поверхность (.card::before)
+    const M = 64;
+    const PAD = 8;
+    const cardW = SIZE.width - M * 2;
+    const cardH = SIZE.height - M * 2;
+    const innerX = M + PAD;
+    const innerY = M + PAD;
+    const innerW = cardW - PAD * 2;
+    const innerH = cardH - PAD * 2;
+    const CX = innerX + 40;
+    const CR = innerX + innerW - 40;
+    const contentW = CR - CX;
+    const footerLineY = innerY + innerH - 74;
+    const maxY = footerLineY - 28;
+    const TOP = innerY + 36;
 
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#71717a";
-  ctx.font = `400 26px ${FONT_STACK}`;
-  ctx.fillText(data.date || "", 1008, 104);
+    ctx.fillStyle = C.frame;
+    drawRoundRect(ctx, M, M, cardW, cardH, 24);
+    ctx.fill();
+    ctx.strokeStyle = C.border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = C.surface;
+    drawRoundRect(ctx, innerX, innerY, innerW, innerH, 18);
+    ctx.fill();
+    ctx.strokeStyle = C.innerBorder;
+    ctx.stroke();
 
-  let y = 238;
-  ctx.fillStyle = "#71717a";
-  ctx.font = `600 26px ${FONT_STACK}`;
-  ctx.fillText(wrapLines(ctx, data.title.toUpperCase(), 936, 1)[0], 72, y);
+    // Контент: шапка, заголовок, .lead-box, .scale-row, .chips
+    function drawContent(g) {
+      g.textAlign = "left";
+      g.textBaseline = "alphabetic";
 
-  const boxY = y + 34;
-  const boxW = 936;
-  const pad = 48;
-  const innerW = boxW - 2 * pad;
+      const logo = 56;
+      let y = TOP;
+      g.fillStyle = C.primary;
+      drawRoundRect(g, CX, y, logo, logo, 16);
+      g.fill();
+      g.fillStyle = C.primaryFg;
+      g.font = `700 28px ${FONT_STACK}`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("П", CX + logo / 2, y + logo / 2 + 1);
+      g.textBaseline = "alphabetic";
+      g.textAlign = "left";
 
-  let fontSize = 64;
-  let leadLines;
-  while (true) {
-    ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
-    leadLines = wrapLines(ctx, data.lead, innerW, 3);
-    const fits =
-      leadLines.every((line) => ctx.measureText(line).width <= innerW) &&
-      !leadLines[leadLines.length - 1].endsWith("…");
-    if (fits || fontSize <= 36) break;
-    fontSize -= 4;
-  }
+      g.fillStyle = C.fg;
+      g.font = `600 26px ${FONT_STACK}`;
+      g.fillText("Профориентация", CX + logo + 18, y + 37);
 
-  const lineH = Math.round(fontSize * 1.2);
-  const ascent = Math.round(fontSize * 0.88);
-  const boxH =
-    pad + 46 + leadLines.length * lineH + (data.badges.length ? 64 : 0) + pad - 6;
-
-  ctx.fillStyle = "#f4f4f5";
-  drawRoundRect(ctx, 72, boxY, boxW, boxH, 28);
-  ctx.fill();
-
-  let curY = boxY + pad;
-  ctx.fillStyle = "#71717a";
-  ctx.font = `600 24px ${FONT_STACK}`;
-  ctx.fillText(data.eyebrow.toUpperCase(), 72 + pad, curY + 22);
-  curY += 46;
-
-  ctx.fillStyle = "#09090b";
-  ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
-  leadLines.forEach((line, idx) => {
-    ctx.fillText(line, 72 + pad, curY + ascent + idx * lineH);
-  });
-  curY += leadLines.length * lineH;
-
-  if (data.badges.length) {
-    let bx = 72 + pad;
-    const by = curY + 8;
-    data.badges.forEach((badge, idx) => {
-      ctx.font = `600 26px ${FONT_STACK}`;
-      const bw = ctx.measureText(badge).width + 40;
-      ctx.fillStyle = idx === 0 ? "#18181b" : "#e4e4e7";
-      drawRoundRect(ctx, bx, by, bw, 48, 24);
-      ctx.fill();
-      ctx.fillStyle = idx === 0 ? "#fafafa" : "#3f3f46";
-      ctx.fillText(badge, bx + 20, by + 33);
-      bx += bw + 12;
-    });
-  }
-
-  y = boxY + boxH + 60;
-  const maxY = 1200;
-
-  if (data.bars.length) {
-    let step = Math.min(92, (maxY - y) / data.bars.length);
-    const compact = step < 76;
-    step = Math.max(step, 56);
-    const count = Math.min(data.bars.length, Math.floor((maxY - y) / step));
-    for (let i = 0; i < count; i++) {
-      const bar = data.bars[i];
-      const rowY = y + i * step;
-      const textY = rowY + (compact ? 24 : 30);
-      const trackY = rowY + (compact ? 36 : 46);
-      const trackH = compact ? 12 : 18;
-
-      ctx.font = `500 ${compact ? 25 : 30}px ${FONT_STACK}`;
-      ctx.fillStyle = "#18181b";
-      ctx.textAlign = "left";
-      ctx.fillText(wrapLines(ctx, bar.name, 756, 1)[0], 72, textY);
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#71717a";
-      ctx.font = `500 ${compact ? 24 : 28}px ${FONT_STACK}`;
-      ctx.fillText(`${bar.value} / ${bar.max}`, 1008, textY);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#e4e4e7";
-      drawRoundRect(ctx, 72, trackY, 936, trackH, trackH / 2);
-      ctx.fill();
-
-      const fillW = Math.max(bar.max ? (936 * bar.value) / bar.max : 0, 0);
-      if (fillW > 0) {
-        ctx.fillStyle = bar.color;
-        drawRoundRect(ctx, 72, trackY, Math.max(fillW, trackH), trackH, trackH / 2);
-        ctx.fill();
+      if (data.date) {
+        g.font = `500 20px ${FONT_STACK}`;
+        const bw = g.measureText(data.date).width + 32;
+        const bh = 40;
+        g.fillStyle = C.muted;
+        drawRoundRect(g, CR - bw, y + (logo - bh) / 2, bw, bh, bh / 2);
+        g.fill();
+        g.strokeStyle = C.border;
+        g.lineWidth = 2;
+        g.stroke();
+        g.fillStyle = C.mutedFg;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(data.date, CR - bw / 2, y + logo / 2 + 1);
+        g.textBaseline = "alphabetic";
+        g.textAlign = "left";
       }
-    }
-  }
 
-  if (data.chips.length) {
-    ctx.fillStyle = "#71717a";
-    ctx.font = `600 24px ${FONT_STACK}`;
-    ctx.fillText(data.chipsTitle.toUpperCase(), 72, y);
-    let cx = 72;
-    let cy = y + 28;
-    const chipH = 56;
-    const gap = 14;
-    ctx.font = `500 28px ${FONT_STACK}`;
-    for (let i = 0; i < data.chips.length; i++) {
-      let label = data.chips[i];
-      let cw = ctx.measureText(label).width + 44;
-      if (cw > 936) {
-        label = wrapLines(ctx, label, 892, 1)[0];
-        cw = 936;
+      y += logo + 30;
+      g.fillStyle = C.fg;
+      g.font = `700 34px ${FONT_STACK}`;
+      const titleLines = wrapLines(g, data.title, contentW, 2);
+      titleLines.forEach((line, i) => g.fillText(line, CX, y + 34 + i * 44));
+      y += titleLines.length * 44 + 30;
+
+      // .lead-box
+      const pad = 28;
+      const leadMaxW = contentW - pad * 2;
+      let leadSize = 54;
+      let leadLines;
+      for (;;) {
+        g.font = `700 ${leadSize}px ${FONT_STACK}`;
+        leadLines = wrapLines(g, data.lead || "", leadMaxW, 3);
+        const fits =
+          leadLines.every((line) => g.measureText(line).width <= leadMaxW) &&
+          !leadLines[leadLines.length - 1].endsWith("…");
+        if (fits || leadSize <= 32) break;
+        leadSize -= 4;
       }
-      if (cx + cw > 1008) {
-        cx = 72;
-        cy += chipH + gap;
+      const leadLH = Math.round(leadSize * 1.15);
+      const badgeH = 40;
+      const boxH =
+        pad + 26 + 10 + leadLines.length * leadLH + (data.badges.length ? 14 + badgeH : 0) + pad;
+
+      g.fillStyle = C.inset;
+      drawRoundRect(g, CX, y, contentW, boxH, 16);
+      g.fill();
+      g.strokeStyle = C.innerBorder;
+      g.stroke();
+
+      g.fillStyle = C.mutedFg;
+      g.font = `600 20px ${FONT_STACK}`;
+      g.fillText(data.eyebrow.toUpperCase(), CX + pad, y + pad + 22);
+
+      let innerTop = y + pad + 32;
+      g.fillStyle = C.fg;
+      g.font = `700 ${leadSize}px ${FONT_STACK}`;
+      leadLines.forEach((line, i) =>
+        g.fillText(line, CX + pad, innerTop + Math.round(leadSize * 0.86) + i * leadLH),
+      );
+      innerTop += leadLines.length * leadLH;
+
+      if (data.badges.length) {
+        let bx = CX + pad;
+        const by = innerTop + 14;
+        data.badges.forEach((badge, i) => {
+          g.font = `600 20px ${FONT_STACK}`;
+          const bw = Math.min(g.measureText(badge).width + 32, leadMaxW);
+          if (bx + bw > CX + contentW - pad) return;
+          g.fillStyle = i === 0 ? C.primary : C.muted;
+          drawRoundRect(g, bx, by, bw, badgeH, badgeH / 2);
+          g.fill();
+          if (i !== 0) {
+            g.strokeStyle = C.border;
+            g.stroke();
+          }
+          g.fillStyle = i === 0 ? C.primaryFg : C.mutedFg;
+          g.textBaseline = "middle";
+          g.fillText(badge, bx + 16, by + badgeH / 2 + 1);
+          g.textBaseline = "alphabetic";
+          bx += bw + 12;
+        });
       }
-      if (cy + chipH > maxY) {
-        const more = `+ ещё ${data.chips.length - i}`;
-        const mw = ctx.measureText(more).width + 44;
-        if (cx + mw > 1008) {
-          cx = 72;
-          cy += chipH + gap;
+
+      y += boxH + 36;
+
+      // .chips
+      const chipRows = data.chips.length ? layoutChips(g, data.chips, contentW, 12) : [];
+      const chipsH = chipRows.length ? 30 + chipRows.length * 44 + (chipRows.length - 1) * 12 : 0;
+
+      // .scale-row: название + значение + .bar
+      if (data.bars.length) {
+        g.fillStyle = C.fg;
+        g.font = `600 22px ${FONT_STACK}`;
+        g.fillText("Профиль", CX, y + 22);
+
+        const top = y + 40;
+        const avail = maxY - (chipsH ? chipsH + 34 : 0) - top;
+        const step = Math.max(46, Math.min(78, Math.floor(avail / data.bars.length)));
+        const count = Math.min(data.bars.length, Math.max(1, Math.floor(avail / step)));
+        const compact = step < 60;
+
+        for (let i = 0; i < count; i++) {
+          const bar = data.bars[i];
+          const rowY = top + i * step;
+          const textY = rowY + (compact ? 22 : 26);
+
+          g.textAlign = "left";
+          g.fillStyle = C.fg;
+          g.font = `500 ${compact ? 22 : 24}px ${FONT_STACK}`;
+          g.fillText(wrapLines(g, bar.name, contentW - 150, 1)[0], CX, textY);
+
+          g.textAlign = "right";
+          g.fillStyle = C.mutedFg;
+          g.font = `500 ${compact ? 20 : 22}px ${FONT_STACK}`;
+          g.fillText(`${bar.value} / ${bar.max}`, CR, textY);
+          g.textAlign = "left";
+
+          const trackH = compact ? 10 : 12;
+          const trackY = rowY + (compact ? 32 : 40);
+          g.fillStyle = C.muted;
+          drawRoundRect(g, CX, trackY, contentW, trackH, trackH / 2);
+          g.fill();
+
+          const fillW = bar.max ? (contentW * bar.value) / bar.max : 0;
+          if (fillW > 0) {
+            g.fillStyle = tokens.css(bar.color, C.primary);
+            drawRoundRect(g, CX, trackY, Math.max(fillW, trackH), trackH, trackH / 2);
+            g.fill();
+          }
         }
-        if (cy + chipH <= maxY + 20) {
-          ctx.fillStyle = "#18181b";
-          drawRoundRect(ctx, cx, cy, mw, chipH, chipH / 2);
-          ctx.fill();
-          ctx.fillStyle = "#fafafa";
-          ctx.fillText(more, cx + 22, cy + 38);
-        }
-        break;
+        y = top + count * step + 6;
       }
-      ctx.fillStyle = "#f4f4f5";
-      drawRoundRect(ctx, cx, cy, cw, chipH, chipH / 2);
-      ctx.fill();
-      ctx.strokeStyle = "#e4e4e7";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = "#18181b";
-      ctx.fillText(label, cx + 22, cy + 38);
-      cx += cw + gap;
-    }
-  }
 
-  ctx.fillStyle = "#e4e4e7";
-  ctx.fillRect(72, 1240, 936, 2);
-  ctx.fillStyle = "#71717a";
-  ctx.font = `400 26px ${FONT_STACK}`;
-  const url = publicUrl();
-  ctx.fillText(
-    url ? url.replace(/^https?:\/\//, "") : "Профориентация · 19 методик",
-    72,
-    1290,
-  );
-  return canvas;
+      if (chipRows.length) {
+        y = Math.min(y, maxY - chipsH);
+        g.fillStyle = C.mutedFg;
+        g.font = `600 20px ${FONT_STACK}`;
+        g.fillText(data.chipsTitle.toUpperCase(), CX, y + 20);
+        let cy = y + 30;
+        for (const row of chipRows) {
+          let cx = CX;
+          for (const item of row) {
+            g.fillStyle = C.card;
+            drawRoundRect(g, cx, cy, item.w, 44, 22);
+            g.fill();
+            g.strokeStyle = C.border;
+            g.lineWidth = 2;
+            g.stroke();
+            g.fillStyle = C.fg;
+            g.font = `500 22px ${FONT_STACK}`;
+            g.textBaseline = "middle";
+            g.fillText(item.label, cx + 18, cy + 23);
+            g.textBaseline = "alphabetic";
+            cx += item.w + 12;
+          }
+          cy += 56;
+        }
+        y += chipsH;
+      }
+      return y;
+    }
+
+    // Меряем высоту контента на черновике и центрируем его по вертикали
+    const measure = renderShareCanvas.scratch || (renderShareCanvas.scratch = document.createElement("canvas"));
+    measure.width = SIZE.width;
+    measure.height = SIZE.height;
+    const contentEnd = drawContent(measure.getContext("2d"));
+    const offset = Math.max(0, Math.floor((maxY - contentEnd) / 2));
+    ctx.save();
+    ctx.translate(0, offset);
+    drawContent(ctx);
+    ctx.restore();
+
+    // Подвал
+    ctx.fillStyle = C.border;
+    ctx.fillRect(CX, footerLineY, contentW, 2);
+    ctx.fillStyle = C.mutedFg;
+    ctx.font = `400 22px ${FONT_STACK}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const url = publicUrl();
+    ctx.fillText(
+      url ? url.replace(/^https?:\/\//, "") : "Профориентация · 19 методик",
+      CX,
+      footerLineY + 44,
+    );
+    return canvas;
+  } finally {
+    tokens.dispose();
+  }
 }
 
 export function canvasToBlob(canvas) {
