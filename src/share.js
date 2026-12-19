@@ -62,7 +62,23 @@ export function buildShareData(test, computed, dateLabel = "") {
     chipsTitle: "",
   };
 
-  if (test.kind === "matrix") {
+  if (test.kind === "reflection") {
+    data.eyebrow = "Рефлексия";
+    const text = String(computed.text || "").replace(/\s+/g, " ").trim();
+    data.lead = text ? text.slice(0, 260).trim() : "Рефлексивная заметка";
+  } else if (test.kind === "workshop") {
+    data.eyebrow = "Результат практики";
+    const lists = [
+      ["Освоенные темы", computed.all],
+      ["Смежные навыки", computed.breadth],
+      ["Пары навыков", (computed.combos || []).map((pair) => pair.join(" + "))],
+    ];
+    const found = lists.find(([, items]) => items && items.length);
+    if (found) {
+      data.chips = found[1].slice(0, 12);
+      data.chipsTitle = found[0];
+    }
+  } else if (test.kind === "matrix") {
     data.eyebrow = "Мой выбор";
     data.chips = (computed.professions || []).slice();
     data.chipsTitle = "Подходящие профессии";

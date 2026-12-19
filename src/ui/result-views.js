@@ -236,11 +236,10 @@ export function renderResultBody(test, computed, rid = "") {
 }
 
 export function renderResultView(test, record, computed) {
-  const canShare = !["reflection", "workshop"].includes(test.kind);
   return `${renderBackHead(test, `<span class="badge badge-muted">${formatDate(record.date)}</span>`)}
     ${renderResultBody(test, computed, record.id)}
     <div class="row no-print" style="margin-top:24px;flex-wrap:wrap">
-      ${canShare ? `<button class="btn btn-primary" data-action="share" data-id="${escapeHTML(test.id)}" data-rid="${escapeHTML(record.id)}">${icon("share")} Поделиться</button>` : ""}
+      <button class="btn btn-primary" data-action="share" data-id="${escapeHTML(test.id)}" data-rid="${escapeHTML(record.id)}">${icon("share")} Поделиться</button>
       <button class="btn btn-outline" data-action="restart" data-id="${escapeHTML(test.id)}">${icon("rotate-ccw")} Пройти заново</button>
     </div>`;
 }
