@@ -1,4 +1,5 @@
-import { $, formatDate, icon, pluralPoints } from "./utils.js";
+import { $, clamp, formatDate, icon, pluralMethods, pluralPoints } from "./utils.js";
+import { registry } from "./data/registry.js";
 import { trackEvent } from "./analytics.js";
 
 export const SIZE = Object.freeze({ width: 1080, height: 1350 });
@@ -127,7 +128,7 @@ export function formatShareText(data) {
   if (data.bars.length) {
     lines.push("");
     data.bars.forEach((bar) => {
-      const filled = bar.max ? Math.round((bar.value / bar.max) * 8) : 0;
+      const filled = bar.max ? clamp(Math.round((bar.value / bar.max) * 8), 0, 8) : 0;
       lines.push(
         `${"█".repeat(filled)}${"░".repeat(8 - filled)} ${bar.value}/${bar.max} ${bar.name}`,
       );
@@ -383,7 +384,7 @@ export function renderShareCanvas(data) {
           drawRoundRect(g, CX, trackY, contentW, trackH, trackH / 2);
           g.fill();
 
-          const fillW = bar.max ? (contentW * bar.value) / bar.max : 0;
+          const fillW = bar.max ? clamp((contentW * bar.value) / bar.max, 0, contentW) : 0;
           if (fillW > 0) {
             g.fillStyle = tokens.css(bar.color, C.primary);
             drawRoundRect(g, CX, trackY, Math.max(fillW, trackH), trackH, trackH / 2);
@@ -442,7 +443,7 @@ export function renderShareCanvas(data) {
     ctx.textBaseline = "alphabetic";
     const url = publicUrl();
     ctx.fillText(
-      url ? url.replace(/^https?:\/\//, "") : "Профориентация · 19 методик",
+      url ? url.replace(/^https?:\/\//, "") : `Профориентация · ${pluralMethods(registry.length)}`,
       CX,
       footerLineY + 44,
     );

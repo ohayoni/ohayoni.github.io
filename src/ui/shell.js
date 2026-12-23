@@ -1,5 +1,6 @@
-import { $, escapeHTML, icon, pct } from "../utils.js";
+import { $, escapeHTML, icon, pct, pluralMethods } from "../utils.js";
 import { categories, categoryOf } from "../data/categories.js";
+import { registry } from "../data/registry.js";
 
 let toastTimer = null;
 
@@ -94,6 +95,9 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
       </nav>
 
       <div class="header-actions" role="group" aria-label="Настройки и тема">
+        <button class="hdr-icon-btn" data-action="open-search" title="Поиск методик (Ctrl+K)" aria-label="Поиск методик" aria-keyshortcuts="Control+K Meta+K">
+          ${icon("search")}
+        </button>
         <button class="hdr-icon-btn" data-action="toggle-theme" title="${themeLabel}" aria-label="${themeLabel}">
           ${icon(themeIcon)}
         </button>
@@ -118,7 +122,7 @@ export function renderFooter() {
             </span>
             <span class="brand-name">Профориентация</span>
           </button>
-          <p class="footer-about">20 методик и практик, чтобы понять свои интересы, сильные стороны, стиль работы и проверить карьерные гипотезы.</p>
+          <p class="footer-about">${pluralMethods(registry.length)} и практик, чтобы понять свои интересы, сильные стороны, стиль работы и проверить карьерные гипотезы.</p>
           <div class="footer-meta-pills">
             <span class="footer-pill">Бесплатно</span>
             <span class="footer-pill">Без регистрации</span>

@@ -1,8 +1,122 @@
 import { categories } from "../data/categories.js";
+import { homeNews } from "../data/news.js";
 import { getTest, registry } from "../data/registry.js";
 import { answeredCount, getTestInput, isComplete, totalSteps } from "../state.js";
 import { escapeHTML, formatDate, icon, pluralMethods } from "../utils.js";
 import { renderProgress } from "./shell.js";
+
+const NEWS_INTERVAL = 7000;
+let newsTimer = null;
+let newsShow = null;
+let newsCleanup = null;
+
+export function stopHeroNews() {
+  clearTimeout(newsTimer);
+  newsTimer = null;
+  newsShow = null;
+  if (newsCleanup) newsCleanup();
+  newsCleanup = null;
+}
+
+export function setHeroNews(index) {
+  if (newsShow) newsShow(index);
+}
+
+// ponytail: автосмена на таймере, пауза при наведении/фокусе и reduced-motion;
+// если понадобится свайп — добавить pointer-события на [data-news-rotator].
+export function mountHeroNews() {
+  stopHeroNews();
+  const root = document.querySelector("[data-news-rotator]");
+  if (!root) return;
+  const slides = [...root.querySelectorAll(".hero-news-item")];
+  const dots = [...root.querySelectorAll(".hero-news-dot")];
+  if (slides.length < 2) return;
+
+  let index = 0;
+  let paused = false;
+  const show = (next) => {
+    index = ((next % slides.length) + slides.length) % slides.length;
+    slides.forEach((el, i) => el.classList.toggle("is-active", i === index));
+    dots.forEach((el, i) => {
+      el.classList.toggle("is-active", i === index);
+      el.setAttribute("aria-selected", String(i === index));
+    });
+  };
+  const reducedMotion = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  const schedule = () => {
+    clearTimeout(newsTimer);
+    newsTimer = reducedMotion || paused ? null : setTimeout(tick, NEWS_INTERVAL);
+  };
+  const tick = () => {
+    newsTimer = null;
+    if (paused) return;
+    show(index + 1);
+    schedule();
+  };
+  newsShow = (next) => {
+    show(next);
+    schedule();
+  };
+  show(0);
+
+  if (reducedMotion) return;
+  const pause = () => {
+    paused = true;
+    clearTimeout(newsTimer);
+    newsTimer = null;
+  };
+  const resume = () => {
+    if (!paused) return;
+    paused = false;
+    schedule();
+  };
+  const onVisibility = () => {
+    if (document.hidden) pause();
+    else if (!root.matches(":hover")) resume();
+  };
+
+  if (document.hidden) paused = true;
+  document.addEventListener("visibilitychange", onVisibility);
+  root.addEventListener("pointerenter", pause);
+  root.addEventListener("pointerleave", resume);
+  root.addEventListener("focusin", pause);
+  root.addEventListener("focusout", (e) => {
+    if (!root.contains(e.relatedTarget)) resume();
+  });
+  newsCleanup = () => document.removeEventListener("visibilitychange", onVisibility);
+  schedule();
+}
+
+function renderHeroNews() {
+  const slides = homeNews
+    .map((item, i) => {
+      const attrs =
+        item.action.type === "test"
+          ? `data-action="open-test" data-id="${escapeHTML(item.action.id)}"`
+          : item.action.type === "category"
+            ? `data-action="open-category" data-cat="${escapeHTML(item.action.id)}"`
+            : `data-action="${escapeHTML(item.action.type)}"`;
+      return `<button type="button" class="hero-news-item${i === 0 ? " is-active" : ""}" ${attrs}>
+        <span class="hero-news-kind">${escapeHTML(item.kind)}</span>
+        <span class="hero-news-title">${escapeHTML(item.title)}</span>
+        <span class="hero-news-text">${escapeHTML(item.text)}</span>
+        <span class="hero-news-cta">${escapeHTML(item.cta)}${icon("arrow-right")}</span>
+      </button>`;
+    })
+    .join("");
+  const dots = homeNews
+    .map(
+      (item, i) => `<button type="button" class="hero-news-dot${i === 0 ? " is-active" : ""}" data-action="news-goto" data-index="${i}" role="tab" aria-selected="${i === 0}" aria-label="Новость ${i + 1} из ${homeNews.length}" title="${escapeHTML(item.title)}"></button>`,
+    )
+    .join("");
+  return `<div class="hero-news" data-news-rotator role="group" aria-roledescription="карусель" aria-label="Новости и подсказки">
+    <div class="hero-news-slides">${slides}</div>
+    <div class="hero-news-nav" role="tablist" aria-label="Выбор новости">${dots}</div>
+  </div>`;
+}
 
 function latestResult(state, testId) {
   return state.results.find((item) => item.testId === testId) || null;
@@ -133,6 +247,7 @@ export function renderHome(state, getLeadName) {
         <div class="hero-copy">
           <h1>Какая профессия вам подойдёт?</h1>
           <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
+          ${renderHeroNews()}
         </div>
         <img class="hero-art" src="picture.jpeg" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
       </div>

@@ -192,11 +192,20 @@ const metadata = [
     id: "biotime",
     icon: "clock",
     kind: "choice",
-    isNew: true,
     title: "Тест на биовремя (хронотип)",
     meta: "30 вопросов · Майкл Бреус (Bio-Time Quiz, пер. Е. Петровой)",
     brief: "Определите хронотип, пики энергии и удобный режим дня.",
     totalSteps: 30,
+  },
+  {
+    id: "criticism",
+    icon: "message-circle",
+    kind: "choice",
+    isNew: true,
+    title: "Как вы относитесь к критике?",
+    meta: "16 вопросов · отношение к критике",
+    brief: "Как вы воспринимаете замечания в свой адрес и критикуете других.",
+    totalSteps: 16,
   },
 ];
 

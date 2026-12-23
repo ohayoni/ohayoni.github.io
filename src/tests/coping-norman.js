@@ -1,3 +1,5 @@
+import { escapeHTML, topScales } from "../utils.js";
+
 export default {
         id: "coping-norman",
         icon: "life-ring",
@@ -107,7 +109,7 @@ export default {
             distraction:
               "Переключение на другие занятия (еда, сон, покупки, развлечения), чтобы снизить напряжение.",
             support:
-              "Обращение к другим за помощью, советом, сочувствием или companionship.",
+              "Обращение к другим за помощью, советом, сочувствием или общением.",
           };
           const scales = this.scales
             .map((s) => {
@@ -132,16 +134,22 @@ export default {
               return { ...s, value, max: 5, level, levelClass };
             })
             .sort((a, b) => b.value - a.value);
-          const top = scales[0];
+          const leaders = topScales(scales);
+          const leadName = leaders.map((s) => s.name).join(" + ");
+          const top = leaders[0];
+          const leadLine =
+            leaders.length > 1
+              ? `<p>Ведущие стратегии (по ${top.value} из 5): <b>${escapeHTML(leaders.map((s) => s.name).join(", "))}</b>.</p>`
+              : `<p>Ведущая стратегия: <b>${escapeHTML(top.name)}</b> — ${top.value} из 5, ${top.level} уровень.</p>`;
           const summary =
-            `<p>Ведущая стратегия: <b>${top.name}</b> — ${top.value} из 5, ${top.level} уровень.</p>` +
+            leadLine +
             scales
-              .map((s) => `<p><b>${s.name}.</b> ${descs[s.key]}</p>`)
+              .map((s) => `<p><b>${escapeHTML(s.name)}.</b> ${descs[s.key]}</p>`)
               .join("") +
             `<p class="muted small">Средние значения по каждой шкале от 1 до 5. Чем выше — тем чаще используется стратегия. В оригинале пункт 6 указан одновременно в двух шкалах (проблемно-ориентированной и избегании); в расчёте учтён по документу.</p>`;
           return {
             scales,
-            lead: { name: top.name, value: top.value, level: top.level },
+            lead: { name: leadName, value: top.value, level: top.level },
             summary,
           };
         },

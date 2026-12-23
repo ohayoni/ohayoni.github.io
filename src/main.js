@@ -21,7 +21,15 @@ import {
 } from "./state.js";
 import { $, clamp, sumArr, trimStr, uid } from "./utils.js";
 import { confirmDialog, renderShell, showToast } from "./ui/shell.js";
-import { renderCategory, renderHome } from "./ui/home.js";
+import { renderCategory, renderHome, mountHeroNews, setHeroNews, stopHeroNews } from "./ui/home.js";
+import {
+  closeSearch,
+  isSearchOpen,
+  moveSearchActive,
+  openSearch,
+  pickSearchActive,
+  updateSearchResults,
+} from "./ui/search.js";
 import { renderTestView } from "./ui/test-views.js";
 import { renderWorkshopView, updateWorkshopPreview } from "./ui/workshop-views.js";
 import { renderResultView } from "./ui/result-views.js";
@@ -271,6 +279,8 @@ function mountHtml(content, opts = {}) {
     storageOk,
     theme: resolvedTheme(),
   });
+  stopHeroNews();
+  mountHeroNews();
   if (opts.focus) {
     const node = $(opts.focus);
     if (node) {
@@ -323,13 +333,22 @@ function renderCurrent(opts = {}) {
       (r) => r.id === route.rid && r.testId === route.id,
     );
     if (!test || !record) return;
-    const computed = test.compute(record.answers);
-    mountHtml(renderResultView(test, record, computed), opts);
+    try {
+      const computed = test.compute(record.answers);
+      mountHtml(renderResultView(test, record, computed), opts);
+    } catch (err) {
+      console.error(err);
+      mountHtml(
+        '<div class="card card-secondary"><div class="empty"><p role="alert">Не удалось отобразить результат — возможно, данные повреждены.</p><button class="btn btn-primary" data-action="history">К результатам</button></div></div>',
+        opts,
+      );
+    }
   }
 }
 
 async function handleRoute(incoming) {
   cancelAutoAdvance();
+  closeSearch();
   const seq = ++renderSeq;
 
   if (incoming.name === "not-found") {
@@ -562,6 +581,15 @@ const actions = {
   "open-category"(el) {
     router.navigate({ name: "category", cat: el.dataset.cat });
   },
+  "open-search"() {
+    openSearch();
+  },
+  "search-close"() {
+    closeSearch();
+  },
+  "news-goto"(el) {
+    setHeroNews(Number(el.dataset.index));
+  },
   history() {
     router.navigate({ name: "history" });
   },
@@ -674,6 +702,10 @@ const actions = {
     const draft = trimStr(data.customDraft).slice(0, 60);
     if (!draft) {
       showToast("Введите свой навык");
+      return;
+    }
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}\s+&.,()/#-]{0,59}$/u.test(draft)) {
+      showToast("Название навыка должно начинаться с буквы или цифры");
       return;
     }
     if ((data.skills || []).some((x) => x.toLowerCase() === draft.toLowerCase())) {
@@ -831,6 +863,7 @@ const actions = {
   },
   "bel-clear"(el, meta) {
     if (!meta || !state.answers[meta.id]) return;
+    cancelAutoAdvance();
     delete state.answers[meta.id][uiState.q];
     persistNow();
     renderCurrent({ focus: "#q-card" });
@@ -915,7 +948,11 @@ const actions = {
     }
     state.results = [];
     registry.forEach((meta) => {
-      if (isComplete(meta, state)) clearTestProgress(meta);
+      if (isComplete(meta, state)) {
+        delete state.answers[meta.id];
+        if (meta.kind === "reflection") delete state.notes[meta.id];
+        state.pos[meta.id] = 0;
+      }
     });
     persistNow();
     renderCurrent();
@@ -964,6 +1001,11 @@ document.addEventListener("click", (event) => {
     shareDlg.close();
     return;
   }
+  const searchDlg = $("#search-dlg");
+  if (searchDlg && event.target === searchDlg) {
+    searchDlg.close();
+    return;
+  }
   const el = event.target.closest("[data-action]");
   if (!el) return;
   const handler = actions[el.dataset.action];
@@ -975,6 +1017,10 @@ document.addEventListener("click", (event) => {
 // Делегирование ввода
 document.addEventListener("input", (event) => {
   const target = event.target;
+  if (target.id === "search-input") {
+    updateSearchResults(target.value);
+    return;
+  }
   const wsField = target.closest && target.closest("[data-ws-field]");
   if (wsField) {
     const meta = getTest(wsField.dataset.id);
@@ -1069,6 +1115,25 @@ document.addEventListener("change", (event) => {
 
 // Горячие клавиши при прохождении тестов
 document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    if (isSearchOpen()) closeSearch();
+    else openSearch();
+    return;
+  }
+  if (isSearchOpen()) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveSearchActive(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveSearchActive(-1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      pickSearchActive();
+    }
+    return;
+  }
   if (
     event.ctrlKey ||
     event.metaKey ||

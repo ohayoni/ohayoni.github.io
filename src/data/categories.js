@@ -19,7 +19,7 @@ export const categories = [
     brief: "Тип мышления, темперамент, характер, хронотип, эмоции, роль в команде и поведение в стрессе.",
     cardImage: "assets/cat-personality-card.webp",
     heroImage: "assets/cat-personality-hero.webp",
-    tests: ["thinking", "leonhard", "seven-radicals", "temperament", "emotional-intelligence", "belbin", "coping-norman", "coping-lazarus", "thomas", "biotime"],
+    tests: ["thinking", "leonhard", "seven-radicals", "temperament", "emotional-intelligence", "belbin", "coping-norman", "coping-lazarus", "thomas", "biotime", "criticism"],
   },
   {
     id: "practice",

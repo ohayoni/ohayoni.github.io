@@ -7,7 +7,7 @@ import {
   sanitizeTestAnswers,
   validateState,
 } from "../src/state.js";
-import { SIZE } from "../src/share.js";
+import { SIZE, formatShareText } from "../src/share.js";
 import { registry } from "../src/data/registry.js";
 import { getAssessment, createResult } from "../src/core/assessment.js";
 
@@ -55,7 +55,7 @@ assert.equal(routeToHash({ name: "result", id: "thinking", rid: "abc123" }), "#/
 assert.deepEqual(SIZE, { width: 1080, height: 1350 });
 
 // Ленивый реестр и валидация ответов
-assert.equal(registry.length, 20);
+assert.equal(registry.length, 21);
 assert.ok(registry.every((x) => typeof x.loader === "function" && x.title && x.icon && x.kind));
 const thinking = await getAssessment("thinking");
 assert.equal(thinking.id, "thinking");
@@ -97,5 +97,81 @@ assert.equal(
   createResult({ id: "x" }, {}, () => ({ name: "ok" })).leadSummary.name,
   "ok",
 );
+
+// Тест «Как вы относитесь к критике?» — проверка 16 вопросов, границ 18->19, 32->33 и максимума 45
+const criticism = await getAssessment("criticism");
+assert.equal(criticism.questions.length, 16);
+const pickMax = Object.fromEntries(
+  criticism.questions.map((q, i) => [
+    i,
+    q.options.reduce((best, opt, idx, arr) => (opt.score > arr[best].score ? idx : best), 0),
+  ]),
+);
+const pickMin = Object.fromEntries(
+  criticism.questions.map((q, i) => [
+    i,
+    q.options.reduce((best, opt, idx, arr) => (opt.score < arr[best].score ? idx : best), 0),
+  ]),
+);
+const critMax = criticism.compute(pickMax);
+assert.equal(critMax.total, 45);
+assert.equal(critMax.giving, 24);
+assert.equal(critMax.receiving, 21);
+assert.equal(critMax.lead.name, "Деловое отношение к критике");
+const critMin = criticism.compute(pickMin);
+assert.equal(critMin.lead.name, "Эмоциональное отношение к критике");
+// Проверка границ: 18 -> 19 и 32 -> 33
+const pickScore = (target) => {
+  const ans = { ...pickMin };
+  let cur = criticism.compute(ans).total;
+  for (let i = 0; i < criticism.questions.length && cur < target; i++) {
+    const curScore = criticism.questions[i].options[ans[i]].score;
+    const opts = criticism.questions[i].options
+      .map((o, idx) => ({ idx, diff: o.score - curScore }))
+      .filter((x) => x.diff > 0 && cur + x.diff <= target)
+      .sort((a, b) => b.diff - a.diff);
+    if (opts.length) {
+      ans[i] = opts[0].idx;
+      cur += opts[0].diff;
+    }
+  }
+  assert.equal(criticism.compute(ans).total, target);
+  return ans;
+};
+assert.equal(criticism.compute(pickScore(18)).lead.name, "Эмоциональное отношение к критике");
+assert.equal(criticism.compute(pickScore(19)).lead.name, "Терпимое отношение к критике");
+assert.equal(criticism.compute(pickScore(32)).lead.name, "Терпимое отношение к критике");
+assert.equal(criticism.compute(pickScore(33)).lead.name, "Деловое отношение к критике");
+assert.deepEqual(sanitizeTestAnswers(criticism, { 0: 0, 1: 2, 2: 3, 3: -1 }), { 0: 0, 1: 2 });
+
+// Тест Томаса: каждая из 5 шкал встречается 12 раз, каждая пара — 3 раза, max = 12
+const thomas = await getAssessment("thomas");
+const thomasScaleCounts = {};
+const thomasPairCounts = {};
+for (const q of thomas.questions) {
+  thomasScaleCounts[q.a.c] = (thomasScaleCounts[q.a.c] || 0) + 1;
+  thomasScaleCounts[q.b.c] = (thomasScaleCounts[q.b.c] || 0) + 1;
+  const pairKey = [q.a.c, q.b.c].sort().join("-");
+  thomasPairCounts[pairKey] = (thomasPairCounts[pairKey] || 0) + 1;
+}
+assert.equal(Object.keys(thomasScaleCounts).length, 5);
+assert.ok(Object.values(thomasScaleCounts).every((n) => n === 12));
+assert.equal(Object.keys(thomasPairCounts).length, 10);
+assert.ok(Object.values(thomasPairCounts).every((n) => n === 3));
+const thomasRes = thomas.compute(Object.fromEntries(thomas.questions.map((_, i) => [i, "a"])));
+assert.ok(thomasRes.scales.every((s) => s.max === 12));
+
+// formatShareText не падает, если value > max (например, у Белбина > 30)
+globalThis.location = { protocol: "file:", origin: "", pathname: "" };
+const shareTxt = formatShareText({
+  title: "Командные роли",
+  eyebrow: "Главное",
+  lead: "Творец",
+  badges: [],
+  bars: [{ name: "Творец", value: 50, max: 30 }],
+  chips: [],
+  chipsTitle: "",
+});
+assert.ok(shareTxt.includes("████████ 50/30 Творец"));
 
 console.log("OK: core state, migration, validation, routes, canvas dimensions, lazy module graph");

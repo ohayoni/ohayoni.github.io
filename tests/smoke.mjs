@@ -12,7 +12,7 @@ import { renderHistory } from "../src/ui/history.js";
 import { renderSettings } from "../src/ui/settings.js";
 
 // 1. Проверяем целостность реестра и категорий
-assert.equal(registry.length, 20);
+assert.equal(registry.length, 21);
 assert.equal(categories.length, 3);
 const catTestIds = categories.flatMap((c) => c.tests);
 assert.equal(new Set(catTestIds).size, registry.length);
@@ -157,5 +157,41 @@ const histHtml = renderHistory(state.results, (_meta, rec) => rec.leadSummary ||
 assert.ok(histHtml.includes("Результаты"), "history missing heading");
 const settingsHtml = renderSettings(state);
 assert.ok(settingsHtml.includes("Настройки"), "settings missing heading");
+
+// 6. Новостная карусель в hero и поиск по методикам
+const { homeNews } = await import("../src/data/news.js");
+const { searchEntries, renderSearchResults } = await import("../src/ui/search.js");
+assert.ok(homeNews.length >= 3, "home news must have 3+ items");
+assert.ok(homeHtml.includes("data-news-rotator"), "home missing news rotator");
+assert.equal(
+  (homeHtml.match(/class="hero-news-dot/g) || []).length,
+  homeNews.length,
+  "news dots must match news count",
+);
+for (const item of homeNews) {
+  assert.ok(homeHtml.includes(item.title), `home missing news "${item.title}"`);
+  if (item.action.type === "test") {
+    assert.ok(
+      registry.some((x) => x.id === item.action.id),
+      `news references unknown test ${item.action.id}`,
+    );
+  }
+  if (item.action.type === "category") {
+    assert.ok(
+      categories.some((x) => x.id === item.action.id),
+      `news references unknown category ${item.action.id}`,
+    );
+  }
+}
+assert.ok(searchEntries("мышлен").some((e) => e.id === "thinking"), "search: мышлен");
+assert.ok(searchEntries("стресс").some((e) => e.id === "coping-norman"), "search: стресс");
+assert.ok(searchEntries("команда").some((e) => e.id === "belbin"), "search: команда");
+assert.ok(searchEntries("критика").some((e) => e.id === "criticism"), "search: критика");
+assert.ok(searchEntries("").length <= 8, "search: empty query limit");
+assert.ok(renderSearchResults("щщщ").includes("search-empty"), "search: empty state");
+assert.ok(
+  renderSearchResults("стресс").includes('data-action="open-test"'),
+  "search results must be clickable",
+);
 
 console.log(`OK: ${registry.length} modules, ${categories.length} categories, full compute & UI smoke passed`);

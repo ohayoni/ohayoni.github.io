@@ -1,3 +1,5 @@
+import { escapeHTML, topScales } from "../utils.js";
+
 export default {
         id: "coping-lazarus",
         icon: "branching-path",
@@ -49,7 +51,7 @@ export default {
           "… отказывался верить, что это действительно произошло",
           "… я давал обещание, что в следующий раз все будет по-другому",
           "… находил пару других способов решения проблемы",
-          "… старался, что мои эмоции не слишком мешали мне в других делах",
+          "… старался, чтобы мои эмоции не слишком мешали мне в других делах",
           "… что-то менял в себе",
           "… хотел, чтобы все это скорее как-то образовалось или кончилось",
           "… представлял себе, фантазировал, как все это могло бы обернуться",
@@ -159,19 +161,25 @@ export default {
               };
             })
             .sort((a, b) => b.value - a.value);
-          const top = scales[0];
+          const leaders = topScales(scales);
+          const leadName = leaders.map((s) => s.name).join(" + ");
+          const top = leaders[0];
+          const leadLine =
+            leaders.length > 1
+              ? `<p>Наибольшее напряжение (по ${top.value}%): <b>${escapeHTML(leaders.map((s) => s.name).join(", "))}</b>.</p>`
+              : `<p>Наибольшее напряжение: <b>${escapeHTML(top.name)}</b> — ${top.value}% (${top.level} уровень).</p>`;
           const summary =
-            `<p>Наибольшее напряжение: <b>${top.name}</b> — ${top.value}% (${top.level} уровень).</p>` +
+            leadLine +
             scales
               .map(
                 (s) =>
-                  `<p><b>${s.name}.</b> ${descs[s.key]} <span class="muted small">(${s.rawSum} из ${s.rawMax} сырых баллов)</span></p>`,
+                  `<p><b>${escapeHTML(s.name)}.</b> ${descs[s.key]} <span class="muted small">(${s.rawSum} из ${s.rawMax} сырых баллов)</span></p>`,
               )
               .join("") +
             `<p class="muted small">Интерпретация по проценту от максимума: 0–33% — низкий, 34–66% — средний, 67–100% — высокий уровень напряжения. Высокий уровень свидетельствует о выраженной дезадаптации.</p>`;
           return {
             scales,
-            lead: { name: top.name, value: top.value, level: top.level },
+            lead: { name: leadName, value: top.value, level: top.level },
             summary,
           };
         },

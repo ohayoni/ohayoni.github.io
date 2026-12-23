@@ -237,7 +237,6 @@ export default {
   id: "biotime",
   icon: "clock",
   kind: "choice",
-  isNew: true,
   title: "Тест на биовремя (хронотип)",
   meta: "30 вопросов · Майкл Бреус (Bio-Time Quiz, пер. Е. Петровой)",
   brief: "Определите хронотип, пики энергии и удобный режим дня.",

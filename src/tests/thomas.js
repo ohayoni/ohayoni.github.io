@@ -1,3 +1,5 @@
+import { escapeHTML, pluralPoints, topScales } from "../utils.js";
+
 export default {
         id: "thomas",
         icon: "handshake",
@@ -13,8 +15,8 @@ export default {
               c: "avoid",
             },
             b: {
-              n: "Чем обсуждать то, в чем мы расходимся, я стараюсь обратить внимание на то, с чем мы оба не согласны.",
-              c: "collab",
+              n: "Чем обсуждать то, в чем мы расходимся, я стараюсь обратить внимание на то, в чем мы оба согласны.",
+              c: "adapt",
             },
           },
           {
@@ -71,7 +73,7 @@ export default {
             },
             b: {
               n: "Я считаю возможным уступить, чтобы добиться другого.",
-              c: "adapt",
+              c: "compromise",
             },
           },
           {
@@ -182,7 +184,7 @@ export default {
           {
             a: {
               n: "Я пытаюсь немедленно преодолеть наши разногласия.",
-              c: "compete",
+              c: "collab",
             },
             b: {
               n: "Я стремлюсь к лучшему сочетанию выгод и потерь для всех.",
@@ -323,19 +325,25 @@ export default {
                 level = "высокий";
                 levelClass = "badge-success";
               }
-              return { ...s, value: v, max: 30, level, levelClass };
+              return { ...s, value: v, max: 12, level, levelClass };
             })
             .sort((a, b) => b.value - a.value);
-          const top = scales[0];
+          const leaders = topScales(scales);
+          const leadName = leaders.map((s) => s.name).join(" + ");
+          const top = leaders[0];
+          const leadLine =
+            leaders.length > 1
+              ? `<p>Поровну выражены несколько стратегий (по ${top.value} ${pluralPoints(top.value)} из 12): <b>${escapeHTML(leaders.map((s) => s.name).join(", "))}</b>.</p>`
+              : `<p>Доминирующая стратегия: <b>${escapeHTML(top.name)}</b> — ${top.value} ${pluralPoints(top.value)} из 12, ${top.level} уровень.</p>`;
           const summary =
-            `<p>Доминирующая стратегия: <b>${top.name}</b> — ${top.value} баллов из 30, ${top.level} уровень.</p>` +
+            leadLine +
             scales
-              .map((s) => `<p><b>${s.name}.</b> ${descs[s.key]}</p>`)
+              .map((s) => `<p><b>${escapeHTML(s.name)}.</b> ${descs[s.key]}</p>`)
               .join("") +
-            `<p class="muted small">Сумма баллов по всем шкалам всегда равна 30. Доминирующим считается тип (или типы), набравшие максимальное количество баллов. Чистые стили встречаются редко — обычно выражены 2–3 стратегии.</p>`;
+            `<p class="muted small">Сумма баллов по всем шкалам всегда равна 30 (максимум по каждой шкале — 12). Доминирующим считается тип (или типы), набравшие максимальное количество баллов. Чистые стили встречаются редко — обычно выражены 2–3 стратегии.</p>`;
           return {
             scales,
-            lead: { name: top.name, value: top.value, level: top.level },
+            lead: { name: leadName, value: top.value, level: top.level },
             summary,
           };
         },
