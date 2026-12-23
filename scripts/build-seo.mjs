@@ -103,6 +103,7 @@ function renderPage({
 <title>${escapeHTML(title)}</title>
 <meta name="description" content="${escapeHTML(description)}">
 <meta name="robots" content="${escapeHTML(robots)}">
+<meta name="google-site-verification" content="yY58B69H6i-hP19LcG1EGNR7GVqlaTwQNzHjG4FpS0w">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="${escapeHTML(canonical)}">
 <link rel="alternate" hreflang="ru" href="${escapeHTML(canonical)}">
