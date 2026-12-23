@@ -1,12 +1,12 @@
 import { getTest } from "../data/registry.js";
-import { escapeHTML, formatDate, icon } from "../utils.js";
+import { assetUrl, escapeHTML, formatDate, icon } from "../utils.js";
 
 export function renderHistory(results, getLeadSummary) {
   if (!results.length) {
     return `<h1 style="font-size:22px;margin-bottom:14px">Результаты</h1>
       <div class="card card-secondary"><div class="empty empty-illustrated">
         <div class="empty-art" aria-hidden="true">
-          <img src="assets/owl-empty-results.webp" alt="" width="360" height="360" decoding="async">
+          <img src="${assetUrl("assets/owl-empty-results.webp")}" alt="" width="360" height="360" decoding="async">
         </div>
         <div class="empty-title">Пока нет сохранённых результатов</div>
         <p class="small muted empty-desc">Пройдите любую методику до конца — итог и рекомендации появятся здесь автоматически.</p>

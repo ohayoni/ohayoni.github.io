@@ -1,4 +1,4 @@
-import { $, escapeHTML, icon, pct, pluralMethods } from "../utils.js";
+import { $, assetUrl, escapeHTML, icon, pct, pluralMethods } from "../utils.js";
 import { categories, categoryOf } from "../data/categories.js";
 import { registry } from "../data/registry.js";
 
@@ -81,7 +81,7 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
     <div class="container header-inner">
       <button class="brand${isHome ? " active" : ""}" data-action="home" aria-label="Профориентация — на главную"${isHome ? ' aria-current="page"' : ""}>
         <span class="brand-badge" aria-hidden="true">
-          <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async">
+          <img class="brand-mark" src="${assetUrl("favicon.png")}" alt="" width="28" height="28" decoding="async">
         </span>
         <span class="brand-name">Профориентация</span>
       </button>
@@ -118,7 +118,7 @@ export function renderFooter() {
         <div class="footer-brand">
           <button class="brand footer-brand-btn" data-action="home" aria-label="Профориентация — на главную">
             <span class="brand-badge" aria-hidden="true">
-              <img class="brand-mark" src="favicon.png" alt="" width="28" height="28" decoding="async">
+              <img class="brand-mark" src="${assetUrl("favicon.png")}" alt="" width="28" height="28" decoding="async">
             </span>
             <span class="brand-name">Профориентация</span>
           </button>

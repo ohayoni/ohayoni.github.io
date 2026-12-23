@@ -2,7 +2,7 @@ import { categories } from "../data/categories.js";
 import { homeNews } from "../data/news.js";
 import { getTest, registry } from "../data/registry.js";
 import { answeredCount, getTestInput, isComplete, totalSteps } from "../state.js";
-import { escapeHTML, formatDate, icon, pluralMethods } from "../utils.js";
+import { assetUrl, escapeHTML, formatDate, icon, pluralMethods } from "../utils.js";
 import { renderProgress } from "./shell.js";
 
 const NEWS_INTERVAL = 7000;
@@ -131,7 +131,7 @@ function renderCategoryCard(category, state) {
   return `<button class="cat-card fade" style="--cat:${category.color}" data-action="open-category" data-cat="${escapeHTML(category.id)}" aria-label="${escapeHTML(category.title)}: ${pluralMethods(items.length)}, пройдено ${done}">
     <span class="cat-inner">
       <span class="cat-media" aria-hidden="true">
-        <img class="cat-img" src="${escapeHTML(category.cardImage)}" alt="" width="360" height="360" loading="lazy" decoding="async">
+        <img class="cat-img" src="${escapeHTML(assetUrl(category.cardImage))}" alt="" width="360" height="360" loading="lazy" decoding="async">
       </span>
       <span class="cat-scrim" aria-hidden="true"></span>
       ${newCount ? `<span class="badge badge-new cat-visual-badge">${newCount > 1 ? "Новинки" : "Новинка"}</span>` : ""}
@@ -191,7 +191,7 @@ function renderTestCard(item, state, options = {}) {
         : "";
 
   const visual = hasArt
-    ? `<img class="tc-cover" src="${escapeHTML(item.image)}" alt="" width="${isWide ? 1280 : 960}" height="${isWide ? 720 : 640}" loading="lazy" decoding="async">`
+    ? `<img class="tc-cover" src="${escapeHTML(assetUrl(item.image))}" alt="" width="${isWide ? 1280 : 960}" height="${isWide ? 720 : 640}" loading="lazy" decoding="async">`
     : `<div class="tc-art-stage" aria-hidden="true">${icon(item.icon, "tc-art-ico")}</div>`;
 
   return `<article class="card test-card fade has-art${hasArt ? "" : " has-icon-art"}${isWide ? " tc-wide" : ""}${item.isNew ? " is-new" : ""}${complete ? " is-done" : ""}">
@@ -249,7 +249,7 @@ export function renderHome(state, getLeadName) {
           <p>Выберите категорию, а внутри неё — нужную методику. Ответы сохраняются в браузере.</p>
           ${renderHeroNews()}
         </div>
-        <img class="hero-art" src="picture.jpeg" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
+        <img class="hero-art" src="${assetUrl("picture.jpeg")}" alt="" width="1760" height="880" decoding="async" fetchpriority="high">
       </div>
     </section>
     <div class="grid-cats">${categories.map((c) => renderCategoryCard(c, state)).join("")}</div>
@@ -257,7 +257,7 @@ export function renderHome(state, getLeadName) {
     <section class="card guide-card card-secondary fade" style="margin-top:24px" aria-labelledby="guide-title">
       <div class="guide-inner">
         <div class="guide-visual" aria-hidden="true">
-          <img class="guide-img" src="assets/owl-guide.webp" alt="" width="360" height="360" loading="lazy" decoding="async">
+          <img class="guide-img" src="${assetUrl("assets/owl-guide.webp")}" alt="" width="360" height="360" loading="lazy" decoding="async">
         </div>
         <div class="guide-body">
           <h2 id="guide-title">С чего начать</h2>
@@ -292,7 +292,7 @@ export function renderCategory(category, state) {
           <p>${escapeHTML(category.brief)}</p>
           <div class="cat-hero-progress" aria-hidden="true"><i style="width:${percent}%"></i></div>
         </div>
-        <img class="hero-art cat-hero-art" src="${escapeHTML(category.heroImage)}" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
+        <img class="hero-art cat-hero-art" src="${escapeHTML(assetUrl(category.heroImage))}" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
       </div>
     </section>
     <div class="grid-cards is-visual-grid">${items

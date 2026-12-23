@@ -52,5 +52,13 @@ export const formatDate = (value) => {
 export const icon = (name, cls = "") =>
   `<svg class="ico${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 
+export const assetUrl = (path) => {
+  const clean = String(path || "").replace(/^\/+/, "");
+  if (typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
+    return "/" + clean;
+  }
+  return clean;
+};
+
 export const collapseBtn = (cls, attrs, label, icoName) =>
   `<button class="btn ${cls} btn-sm btn-collapse" ${attrs} aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}"><span class="btn-label">${escapeHTML(label)}</span>${icon(icoName)}</button>`;

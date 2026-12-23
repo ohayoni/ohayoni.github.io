@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница не найдена · Профориентация</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/layout.css">
+<link rel="stylesheet" href="/styles/components.css">
+<script>
+(function(){
+  var p = location.pathname.replace(/^\/+|\/+$/g, "");
+  if (/^(history|settings|result\/[\w-]+(\/[\w-]+)?)$/.test(p)) {
+    location.replace("/#/" + p);
+  }
+})();
+</script>
+</head>
+<body>
+<main id="main" class="container" style="padding:64px 16px;text-align:center">
+  <h1>Страница не найдена</h1>
+  <p class="muted" style="margin:12px 0 24px">Возможно, адрес устарел или в нём есть опечатка. Выберите нужный раздел на главной.</p>
+  <p><a class="btn btn-primary" href="/">На главную</a></p>
+</main>
+</body>
+</html>

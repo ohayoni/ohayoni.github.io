@@ -2,6 +2,7 @@ import { ANALYTICS_CONFIG, MAX_NOTE_LEN } from "./config.js";
 import { initAnalytics, trackEvent } from "./analytics.js";
 import { categories, categoryOf } from "./data/categories.js";
 import { getTest, registry } from "./data/registry.js";
+import { getSeoForRoute } from "./data/seo.js";
 import { EXPERIMENT_CHECKS, isWorkshopReady } from "./data/workshop-shared.js";
 import { createRouter } from "./router.js";
 import {
@@ -252,26 +253,26 @@ function setBelbinSection(test, index) {
   persistNow();
 }
 
-function pageTitle(r) {
-  const base = "Профориентация";
-  if (r.name === "test" || r.name === "result") {
-    const meta = getTest(r.id);
-    if (meta) {
-      return `${meta.title}${r.name === "result" ? " — результат" : ""} · ${base}`;
-    }
-  }
-  if (r.name === "category") {
-    const cat = categories.find((c) => c.id === (r.cat || r.id));
-    if (cat) return `${cat.title} · ${base}`;
-  }
-  if (r.name === "history") return `Результаты · ${base}`;
-  if (r.name === "settings") return `Настройки · ${base}`;
-  return `${base} — диагностический комплекс`;
+function applySeoMeta(r) {
+  const seo = getSeoForRoute(r, { categories, getTest });
+  document.title = seo.title;
+  const setMeta = (selector, attr, value) => {
+    const el = $(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  setMeta('meta[name="description"]', "content", seo.description);
+  setMeta('meta[name="robots"]', "content", seo.robots);
+  setMeta('link[rel="canonical"]', "href", seo.canonical);
+  setMeta('meta[property="og:title"]', "content", seo.title);
+  setMeta('meta[property="og:description"]', "content", seo.description);
+  setMeta('meta[property="og:url"]', "content", seo.canonical);
+  setMeta('meta[name="twitter:title"]', "content", seo.title);
+  setMeta('meta[name="twitter:description"]', "content", seo.description);
 }
 
 function mountHtml(content, opts = {}) {
   applyTheme();
-  document.title = pageTitle(route);
+  applySeoMeta(route);
   appEl.classList.toggle("enter", Boolean(opts.enter));
   appEl.innerHTML = renderShell(content, {
     route,

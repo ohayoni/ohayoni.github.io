@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parseRoute, routeToHash } from "../src/router.js";
+import { parseRoute, routeToHash, routeToPath } from "../src/router.js";
 import {
   exportState,
   loadState,
@@ -43,13 +43,19 @@ const exported = JSON.parse(exportState(loadState(storage)));
 assert.equal(exported.app, "proforient");
 assert.equal(exported.version, 3);
 
-// Роутинг
+// Роутинг (hash и чистые SEO-пути)
 assert.equal(parseRoute("#/test/thinking").id, "thinking");
+assert.equal(parseRoute("/test/thinking/").id, "thinking");
 assert.equal(parseRoute("#/category/interests").cat, "interests");
+assert.equal(parseRoute("/category/interests/").cat, "interests");
 assert.equal(parseRoute("#/result/thinking/abc123").rid, "abc123");
+assert.equal(parseRoute("/result/thinking/abc123/").rid, "abc123");
 assert.equal(parseRoute("#/bogus").name, "not-found");
 assert.equal(routeToHash({ name: "category", cat: "interests" }), "#/category/interests");
 assert.equal(routeToHash({ name: "result", id: "thinking", rid: "abc123" }), "#/result/thinking/abc123");
+assert.equal(routeToPath({ name: "home" }), "/");
+assert.equal(routeToPath({ name: "category", cat: "interests" }), "/category/interests/");
+assert.equal(routeToPath({ name: "test", id: "thinking" }), "/test/thinking/");
 
 // Размеры share-карточки
 assert.deepEqual(SIZE, { width: 1080, height: 1350 });
