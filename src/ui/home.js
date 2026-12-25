@@ -224,7 +224,7 @@ function renderTracksBlock(state, activeTrackId = "quick") {
       </div>
       <div class="guide-body">
         <div class="row-between" style="flex-wrap:wrap;gap:8px">
-          <h2 id="guide-title">Готовые маршруты под вашу задачу</h2>
+          <h2 id="guide-title">Готовые маршруты</h2>
           <span class="badge">${doneCount} из ${trackItems.length} · ${escapeHTML(active.time)}</span>
         </div>
         <div class="track-tabs" role="tablist" aria-label="Сценарии профориентации">${tabs}</div>
@@ -357,7 +357,7 @@ export function renderHome(state, getLeadName, activeTrackId = "quick") {
         <div class="row-between" style="flex-wrap:wrap;gap:8px">
           <div>
             <h2 class="bento-h2">Ваш профиль</h2>
-            <p class="tiny muted" style="margin:2px 0 0">Главное из последних тестов. Полная картина, ИИ-промпт и «Инструкция ко мне» — внутри.</p>
+            <p class="tiny muted" style="margin:2px 0 0">Последние результаты. Сводка, «Инструкция ко мне» и промпт для ИИ — внутри.</p>
           </div>
           <div class="wrap">
             <button class="btn btn-primary btn-sm" data-action="open-profile">${icon("sparkles")} Открыть профиль</button>

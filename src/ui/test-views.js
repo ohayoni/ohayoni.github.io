@@ -33,7 +33,7 @@ export function renderTestIntro(test) {
 
   return `${renderBackHead(test, meta.duration ? `<span class="badge">${escapeHTML(meta.duration)}</span>` : "")}
     <div class="bento fade">
-      <div class="bento-tile bento-tile--accent bento-span-8">
+      <div class="bento-tile bento-span-8">
         <div>
           <div class="eyebrow">О методике</div>
           <p style="margin:10px 0 0;font-size:15.5px;line-height:1.55">${escapeHTML(meta.preview || test.brief)}</p>
@@ -356,7 +356,7 @@ function renderProfessionNavigator(uiState) {
       <div class="row-between" style="flex-wrap:wrap;gap:8px">
         <div>
           <h2 class="bento-h2">Навигатор профессий</h2>
-          <p class="tiny muted" style="margin:2px 0 0">Подвиньте ползунки или заполните из своих тестов — ниже появятся подходящие роли.</p>
+          <p class="tiny muted" style="margin:2px 0 0">Настройте оси вручную или заполните из тестов.</p>
         </div>
         <button class="btn btn-primary btn-sm" data-action="nav-prefill">${icon("sparkles")} Из моих тестов</button>
       </div>

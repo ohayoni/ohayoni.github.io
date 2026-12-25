@@ -67,8 +67,8 @@ function renderNextSteps(testId) {
   return `<section class="bento-tile bento-tile--muted no-print fade" style="margin-top:20px">
     <div class="row-between" style="flex-wrap:wrap;gap:8px">
       <div>
-        <h2 class="bento-h2">Что делать дальше</h2>
-        <p class="tiny muted" style="margin:2px 0 0">Логичный следующий шаг или общая картина в профиле.</p>
+        <h2 class="bento-h2">Что дальше</h2>
+        <p class="tiny muted" style="margin:2px 0 0">Смежные методики или сводный профиль.</p>
       </div>
       <button class="btn btn-outline btn-sm" data-action="open-profile">${icon("sparkles")} Мой профиль</button>
     </div>

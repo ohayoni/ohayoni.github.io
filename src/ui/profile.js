@@ -14,29 +14,28 @@ export function renderProfile(state, getLeadName) {
     return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="home">${icon("arrow-left")} На главную</button></div>
       <div class="page-head">
         <h1>Мой сводный профиль</h1>
-        <p class="small muted">Пройдите 2–3 теста — здесь соберётся понятная картина о вас.</p>
+        <p class="small muted">Пройдите 2–3 теста — результаты соберутся здесь.</p>
       </div>
 
       <div class="bento fade">
-        <div class="bento-tile bento-tile--accent bento-span-7">
+        <div class="bento-tile bento-span-7">
           <div>
-            <span class="badge badge-primary">Старт за 5 минут</span>
-            <h2 class="bento-h2" style="margin-top:10px">С чего начать?</h2>
-            <p class="small muted" style="margin-top:6px">Начните со склонностей или выберите готовый маршрут на главной — профиль начнёт заполняться сам.</p>
+            <h2 class="bento-h2">С чего начать</h2>
+            <p class="small muted" style="margin-top:6px">Начните со склонностей или выберите маршрут на главной.</p>
           </div>
-          <div class="wrap" style="margin-top:8px">
+          <div class="wrap">
             <button class="btn btn-primary" data-action="open-test" data-id="interests">${icon("play")} Пройти первый тест</button>
             <button class="btn btn-outline" data-action="home">Выбрать маршрут</button>
           </div>
         </div>
 
-        <div class="bento-tile bento-span-5">
-          <div class="eyebrow">Что появится внутри</div>
+        <div class="bento-tile bento-tile--muted bento-span-5">
+          <div class="eyebrow">Что здесь появится</div>
           <ul class="bento-check-list">
-            <li><b>Общая картина</b> — опоры, среда и риски</li>
-            <li><b>Инструкция ко мне</b> — карточка для команды</li>
-            <li><b>Вопросы на интервью</b> — чтобы не выгореть</li>
-            <li><b>Промпт для ИИ</b> — глубокий разбор в 1 клик</li>
+            <li>Опоры, среда и что мешает</li>
+            <li>Инструкция ко мне для команды</li>
+            <li>Вопросы на собеседование</li>
+            <li>Промпт для ИИ-разбора</li>
           </ul>
         </div>
       </div>`;
@@ -71,8 +70,8 @@ export function renderProfile(state, getLeadName) {
   const contradictionsHtml = synth.contradictions.length
     ? `<div class="bento-tile bento-span-12">
         <div>
-          <div class="eyebrow">Внутренние противоречия</div>
-          <p class="tiny muted" style="margin:4px 0 0">Где ваши черты спорят друг с другом — и как сделать это плюсом.</p>
+          <h2 class="bento-h2">Противоречия в профиле</h2>
+          <p class="tiny muted" style="margin:2px 0 0">Где ваши черты спорят друг с другом и где это плюс.</p>
         </div>
         <div class="bento bento-sub">
           ${synth.contradictions
@@ -80,7 +79,7 @@ export function renderProfile(state, getLeadName) {
               (c) => `<div class="contra-card bento-span-6">
                 <div class="contra-title">${escapeHTML(c.title)}</div>
                 <p class="small muted" style="margin:6px 0">${escapeHTML(c.tension)}</p>
-                <p class="small" style="margin:0"><b>В чём сила:</b> ${escapeHTML(c.superpower)}</p>
+                <p class="small" style="margin:0"><b>Плюс:</b> ${escapeHTML(c.superpower)}</p>
               </div>`,
             )
             .join("")}
@@ -93,7 +92,7 @@ export function renderProfile(state, getLeadName) {
         <div class="row-between" style="flex-wrap:wrap;gap:8px">
           <div>
             <h2 class="bento-h2">Инструкция ко мне</h2>
-            <p class="tiny muted" style="margin:2px 0 0">Краткий гайд о вашем стиле работы — удобно отправить руководителю или команде.</p>
+            <p class="tiny muted" style="margin:2px 0 0">Коротко о том, как с вами удобнее работать.</p>
           </div>
           <button class="btn btn-outline btn-sm no-print" data-action="copy-manual">${icon("clipboard-list")} Скопировать</button>
         </div>
@@ -123,7 +122,7 @@ export function renderProfile(state, getLeadName) {
     <div class="row-between" style="flex-wrap:wrap;gap:8px">
       <div>
         <h2 class="bento-h2">Вопросы на собеседование</h2>
-        <p class="tiny muted" style="margin:2px 0 0">Помогут сразу понять, подойдёт ли вам место.</p>
+        <p class="tiny muted" style="margin:2px 0 0">Чтобы сразу понять, подходит ли вам команда.</p>
       </div>
       <button class="btn btn-outline btn-sm no-print" data-action="copy-interview">${icon("clipboard-list")} Скопировать</button>
     </div>
@@ -131,7 +130,7 @@ export function renderProfile(state, getLeadName) {
     ${
       moreQuestions.length
         ? `<details class="bento-more no-print">
-            <summary>Ещё ${moreQuestions.length} вопросов</summary>
+            <summary>Ещё ${moreQuestions.length}</summary>
             <ul class="interview-list" style="margin-top:10px">${moreQuestions.map(renderQItem).join("")}</ul>
           </details>`
         : ""
@@ -140,14 +139,13 @@ export function renderProfile(state, getLeadName) {
 
   const aiTileHtml = `<div class="bento-tile bento-tile--muted bento-span-5 no-print">
     <div>
-      <span class="badge badge-primary">100% локально</span>
-      <h2 class="bento-h2" style="margin-top:8px">Промпт для ИИ-разбора</h2>
-      <p class="small muted" style="margin-top:4px">Готовый запрос со всеми вашими результатами — вставьте в ChatGPT, Claude или Gemini.</p>
+      <h2 class="bento-h2">Промпт для ИИ-разбора</h2>
+      <p class="small muted" style="margin-top:4px">Скопируйте в ChatGPT, Claude или Gemini — данные остаются в браузере.</p>
     </div>
     <div class="stack" style="gap:10px">
       <button class="btn btn-primary btn-sm" data-action="copy-ai-prompt" style="width:100%">${icon("sparkles")} Скопировать промпт</button>
       <details class="bento-more">
-        <summary>Посмотреть текст</summary>
+        <summary>Показать текст</summary>
         <pre class="ai-prompt-pre">${escapeHTML(aiPrompt)}</pre>
       </details>
     </div>
@@ -156,23 +154,20 @@ export function renderProfile(state, getLeadName) {
   return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="home">${icon("arrow-left")} На главную</button></div>
 
     <div class="bento fade">
-      <div class="bento-tile bento-tile--accent bento-span-7">
+      <div class="bento-tile bento-span-7">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
-          <div>
-            <div class="eyebrow">Сводный профиль</div>
-            <h1 style="font-size:24px;margin-top:4px">Мой сводный профиль</h1>
-          </div>
+          <h1 style="font-size:22px">Мой сводный профиль</h1>
           <div class="bento-kpi-inline">
             <span class="bento-kpi-num">${synth.completedCount}</span>
             <span class="tiny muted">/ ${synth.totalCount} (${percent}%)</span>
           </div>
         </div>
         <div class="no-print">${renderProgress(synth.completedCount, synth.totalCount)}</div>
-        <p class="small muted" style="margin:0">${synth.completedCount < 4 ? "Пройдите ещё 2–3 теста, чтобы картина стала точнее." : "Все данные собраны и обновляются автоматически после каждого нового теста."}</p>
+        <p class="tiny muted" style="margin:0">${synth.completedCount < 4 ? "Пройдите ещё 2–3 теста, чтобы дополнить картину." : "Обновляется автоматически после каждого теста."}</p>
       </div>
 
-      <div class="bento-tile bento-span-5 no-print" data-spotlight="profile-ai">
-        <div class="eyebrow">Быстрые действия</div>
+      <div class="bento-tile bento-tile--muted bento-span-5 no-print" data-spotlight="profile-ai">
+        <div class="eyebrow">Действия</div>
         <div class="bento-actions-grid">
           <button class="btn btn-primary btn-sm" data-action="copy-ai-prompt">${icon("sparkles")} Промпт для ИИ</button>
           <button class="btn btn-outline btn-sm" data-action="print-dossier">${icon("download")} PDF / Печать</button>
@@ -181,32 +176,32 @@ export function renderProfile(state, getLeadName) {
         </div>
       </div>
 
-      <div class="bento-tile bento-tile--ok bento-span-4">
-        <div class="eyebrow">На что опираться</div>
+      <div class="bento-tile bento-span-4">
+        <div class="eyebrow">Опоры</div>
         ${
           synth.strengths.length
             ? `<ul class="bento-list">${synth.strengths.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>`
-            : `<p class="small muted" style="margin:0">Пока пусто — пройдите тест интересов или Холланда.</p>
-               <button class="btn btn-outline btn-sm no-print" data-action="open-test" data-id="interests">Пройти тест ${icon("arrow-right")}</button>`
+            : `<p class="small muted" style="margin:0">Пройдите тест интересов или Холланда.</p>
+               <button class="btn btn-outline btn-sm no-print" data-action="open-test" data-id="interests">Пройти ${icon("arrow-right")}</button>`
         }
       </div>
 
-      <div class="bento-tile bento-tile--info bento-span-4">
-        <div class="eyebrow">Комфортная среда</div>
+      <div class="bento-tile bento-span-4">
+        <div class="eyebrow">Среда</div>
         ${
           synth.environment.length
             ? `<ul class="bento-list">${synth.environment.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>`
-            : `<p class="small muted" style="margin:0">Узнайте свой ритм дня и главный мотив работы.</p>
-               <button class="btn btn-outline btn-sm no-print" data-action="open-test" data-id="biotime">Тест на биовремя ${icon("arrow-right")}</button>`
+            : `<p class="small muted" style="margin:0">Пройдите «Биовремя» или «Мотивы».</p>
+               <button class="btn btn-outline btn-sm no-print" data-action="open-test" data-id="biotime">Биовремя ${icon("arrow-right")}</button>`
         }
       </div>
 
-      <div class="bento-tile bento-tile--warn bento-span-4">
-        <div class="eyebrow">Что будет выматывать</div>
+      <div class="bento-tile bento-span-4">
+        <div class="eyebrow">Что выматывает</div>
         ${
           synth.drains.length
             ? `<ul class="bento-list">${synth.drains.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>`
-            : `<p class="small muted" style="margin:0">Отметьте условия, которые точно вам не подходят.</p>
+            : `<p class="small muted" style="margin:0">Отметьте нежелательные условия работы.</p>
                <button class="btn btn-outline btn-sm no-print" data-action="open-test" data-id="anti-career">Анти-профориентатор ${icon("arrow-right")}</button>`
         }
       </div>
@@ -216,9 +211,9 @@ export function renderProfile(state, getLeadName) {
       ${interviewHtml}
       ${aiTileHtml}
 
-      <div class="bento-tile bento-span-12">
+      <div class="bento-tile bento-tile--muted bento-span-12">
         <div class="row-between" style="flex-wrap:wrap;gap:8px">
-          <h2 class="bento-h2">Пройденные методики (${synth.completedCount})</h2>
+          <h2 class="bento-h2">Пройдено (${synth.completedCount})</h2>
           <button class="btn btn-ghost btn-sm no-print" data-action="history">Вся история ${icon("arrow-right")}</button>
         </div>
         <div class="bento-mini-grid">${visibleSummary}</div>

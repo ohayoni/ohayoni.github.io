@@ -49,7 +49,7 @@ export function renderTeam(teamMembers = []) {
     <div class="row-between page-head" style="flex-wrap:wrap;gap:12px">
       <div>
         <h1>Кабинет команды</h1>
-        <p class="small muted">Карта ролей, конфликтов и ритмов вашей команды. Всё локально в браузере.</p>
+        <p class="small muted">Роли, конфликты и ритмы команды локально в браузере.</p>
       </div>
       <div class="wrap no-print">
         <button class="btn btn-primary btn-sm" data-action="team-import">${icon("upload")} Загрузить JSON</button>
@@ -63,72 +63,72 @@ export function renderTeam(teamMembers = []) {
     ${
       teamMembers.length === 0
         ? `<div class="bento fade">
-            <div class="bento-tile bento-span-4">
-              <span class="bento-step-num">1</span>
-              <h2 class="bento-h2">Соберите файлы</h2>
-              <p class="small muted" style="margin:0">Коллеги нажимают «Экспорт JSON» в разделе «Настройки».</p>
+            <div class="bento-tile bento-tile--muted bento-span-4">
+              <div class="eyebrow mono">01</div>
+              <h2 class="bento-h2">Экспорт у коллег</h2>
+              <p class="small muted" style="margin:0">Настройки → «Экспорт JSON».</p>
             </div>
-            <div class="bento-tile bento-span-4">
-              <span class="bento-step-num">2</span>
-              <h2 class="bento-h2">Загрузите сюда</h2>
-              <p class="small muted" style="margin:0">Выберите сразу несколько файлов — они никуда не отправляются.</p>
+            <div class="bento-tile bento-tile--muted bento-span-4">
+              <div class="eyebrow mono">02</div>
+              <h2 class="bento-h2">Загрузка сюда</h2>
+              <p class="small muted" style="margin:0">Выберите несколько файлов сразу.</p>
             </div>
-            <div class="bento-tile bento-span-4">
-              <span class="bento-step-num">3</span>
-              <h2 class="bento-h2">Увидите баланс</h2>
-              <p class="small muted" style="margin:0">Каких ролей не хватает, как решаете споры и когда пик энергии.</p>
+            <div class="bento-tile bento-tile--muted bento-span-4">
+              <div class="eyebrow mono">03</div>
+              <h2 class="bento-h2">Карта команды</h2>
+              <p class="small muted" style="margin:0">Пробелы по ролям, конфликты и ритмы.</p>
             </div>
-            <div class="bento-tile bento-tile--accent bento-span-12">
+            <div class="bento-tile bento-span-12">
               <div class="row-between" style="flex-wrap:wrap;gap:12px">
                 <div>
-                  <div class="small" style="font-weight:600">Хотите сначала просто посмотреть, как это выглядит?</div>
-                  <p class="tiny muted" style="margin:2px 0 0">Загрузите готовую демо-команду из 5 человек в один клик.</p>
+                  <div class="small" style="font-weight:600">Посмотреть на примере</div>
+                  <p class="tiny muted" style="margin:2px 0 0">Демо-команда из 5 человек.</p>
                 </div>
                 <div class="wrap">
-                  <button class="btn btn-primary btn-sm" data-action="team-demo">Открыть демо-команду</button>
-                  <button class="btn btn-outline btn-sm" data-action="team-import">${icon("upload")} Загрузить свои JSON</button>
+                  <button class="btn btn-primary btn-sm" data-action="team-demo">Открыть демо</button>
+                  <button class="btn btn-outline btn-sm" data-action="team-import">${icon("upload")} Загрузить JSON</button>
                 </div>
               </div>
             </div>
           </div>`
         : `<div class="bento fade">
-            <div class="bento-tile bento-span-4">
-              <div class="eyebrow">Участников</div>
+            <div class="bento-tile bento-tile--muted bento-span-4">
+              <div class="eyebrow">Участники</div>
               <div class="bento-kpi-num">${teamMembers.length}</div>
             </div>
-            <div class="bento-tile bento-tile--ok bento-span-4">
+            <div class="bento-tile bento-tile--muted bento-span-4">
               <div class="eyebrow">Закрыто ролей Белбина</div>
               <div class="bento-kpi-num">${coveredCount} <span class="tiny muted">/ ${BELBIN_ROLES_LIST.length}</span></div>
             </div>
-            <div class="bento-tile bento-tile--warn bento-span-4">
+            <div class="bento-tile bento-tile--muted bento-span-4">
               <div class="eyebrow">Не хватает ролей</div>
               <div class="bento-kpi-num">${analysis.missingRoles.length}</div>
             </div>
 
             <div class="bento-tile bento-span-7">
-              <h2 class="bento-h2">Главное для тимлида</h2>
+              <h2 class="bento-h2">Выводы</h2>
               ${
                 analysis.insights.length
                   ? `<ul class="bento-list">${analysis.insights.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>`
-                  : '<p class="small muted" style="margin:0">Добавьте минимум 2 человек для анализа баланса.</p>'
+                  : '<p class="small muted" style="margin:0">Добавьте минимум 2 человек для анализа.</p>'
               }
             </div>
 
             <div class="bento-tile bento-tile--muted bento-span-5">
-              ${thomasChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Стили конфликтов</div><div class="prof-list">${thomasChips}</div></div>` : ""}
+              ${thomasChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Конфликты</div><div class="prof-list">${thomasChips}</div></div>` : ""}
               ${bioChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Ритмы дня</div><div class="prof-list">${bioChips}</div></div>` : ""}
             </div>
 
             <div class="bento-tile bento-span-12">
               <div>
-                <h2 class="bento-h2">Карта ролей по Белбину</h2>
-                <p class="tiny muted" style="margin:2px 0 0">Пунктиром отмечены роли, которых в команде пока нет.</p>
+                <h2 class="bento-h2">Роли по Белбину</h2>
+                <p class="tiny muted" style="margin:2px 0 0">Пунктиром отмечены незакрытые роли.</p>
               </div>
               <div class="team-roles-grid">${roleGrid}</div>
             </div>
 
-            <div class="bento-tile bento-span-12">
-              <h2 class="bento-h2">Состав команды</h2>
+            <div class="bento-tile bento-tile--muted bento-span-12">
+              <h2 class="bento-h2">Состав</h2>
               <div class="table-scroll">
                 <table class="matrix-table">
                   <thead><tr><th>Имя</th><th>Белбин</th><th>Томас</th><th>Биовремя</th><th>Холланд</th><th class="no-print"></th></tr></thead>

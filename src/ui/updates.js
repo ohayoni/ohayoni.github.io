@@ -87,7 +87,7 @@ export function renderUpdates(state, selectedId = null) {
     .map((u, idx) => {
       const isUnread = !seenSet.has(u.id);
       const isFeatured = idx === 0;
-      const spanClass = isFeatured ? "bento-span-12 bento-tile--accent" : "bento-span-6";
+      const spanClass = isFeatured ? "bento-span-12" : "bento-span-6 bento-tile--muted";
       return `<article class="bento-tile update-card ${spanClass}${isUnread ? " is-unread" : ""}">
         <div>
           <div class="update-meta-row">
@@ -130,7 +130,7 @@ export function renderUpdates(state, selectedId = null) {
     <div class="row-between page-head" style="flex-wrap:wrap;gap:10px">
       <div>
         <h1>Обновления и новинки</h1>
-        <p class="small muted">Коротко о том, что нового появилось на сайте.</p>
+        <p class="small muted">Что нового появилось на сайте.</p>
       </div>
       ${
         unreadCount > 0
@@ -144,8 +144,8 @@ export function renderUpdates(state, selectedId = null) {
     <div class="bento-tile bento-tile--muted fade no-print" style="margin-top:14px">
       <div class="row-between" style="flex-wrap:wrap;gap:12px">
         <div>
-          <div class="small" style="font-weight:600">Есть идея, чего не хватает?</div>
-          <p class="tiny muted" style="margin:2px 0 0">Напишите Максиму — лучшие идеи попадают в следующие обновления.</p>
+          <div class="small" style="font-weight:600">Чего не хватает?</div>
+          <p class="tiny muted" style="margin:2px 0 0">Напишите Максиму в Telegram.</p>
         </div>
         <a class="btn btn-outline btn-sm" href="https://t.me/M0HET4" target="_blank" rel="noopener noreferrer">${icon("message-circle")} Telegram @M0HET4</a>
       </div>

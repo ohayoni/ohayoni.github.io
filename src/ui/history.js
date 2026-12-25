@@ -19,7 +19,7 @@ function renderDiffPanel(diff) {
     })
     .join("");
 
-  return `<div class="card fade" style="margin-bottom:18px;border-color:var(--primary)">
+  return `<div class="card fade" style="margin-bottom:18px">
     <div class="card-header row-between" style="flex-wrap:wrap;gap:8px">
       <div>
         <div class="card-title">Динамика: ${escapeHTML(diff.title)}</div>
