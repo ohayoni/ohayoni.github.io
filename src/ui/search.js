@@ -1,5 +1,6 @@
 import { categories, categoryOf } from "../data/categories.js";
 import { registry } from "../data/registry.js";
+import { updates } from "../data/updates.js";
 import { escapeHTML, icon } from "../utils.js";
 
 const norm = (value) => String(value ?? "").toLowerCase().replace(/ё/g, "е");
@@ -27,6 +28,25 @@ const entries = [
       hay: norm(`${item.title} ${item.brief} ${item.meta} ${group}`),
     };
   }),
+  {
+    type: "page",
+    id: "updates",
+    action: "open-updates",
+    icon: "sparkles",
+    title: "Обновления и новинки",
+    sub: "Короткие статьи о новых методиках и возможностях сайта",
+    group: "Раздел",
+    hay: norm("обновления новинки changelog новости что нового статьи релиза"),
+  },
+  ...updates.map((u) => ({
+    type: "update",
+    id: u.id,
+    icon: u.icon,
+    title: u.title,
+    sub: u.summary,
+    group: "Обновление",
+    hay: norm(`${u.title} ${u.summary} ${u.tag} ${u.highlights.join(" ")}`),
+  })),
 ];
 
 export function searchEntries(query, limit = 8) {
@@ -51,10 +71,18 @@ export function searchEntries(query, limit = 8) {
     .map((item) => item.entry);
 }
 
-const itemAttrs = (entry) =>
-  entry.type === "test"
-    ? `data-action="open-test" data-id="${escapeHTML(entry.id)}"`
-    : `data-action="open-category" data-cat="${escapeHTML(entry.id)}"`;
+const itemAttrs = (entry) => {
+  if (entry.type === "test") {
+    return `data-action="open-test" data-id="${escapeHTML(entry.id)}"`;
+  }
+  if (entry.type === "category") {
+    return `data-action="open-category" data-cat="${escapeHTML(entry.id)}"`;
+  }
+  if (entry.type === "update") {
+    return `data-action="open-update" data-update-id="${escapeHTML(entry.id)}"`;
+  }
+  return `data-action="${escapeHTML(entry.action || "home")}"`;
+};
 
 export function renderSearchResults(query) {
   const items = searchEntries(query);

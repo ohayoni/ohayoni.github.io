@@ -54,7 +54,12 @@ export function renderBackHead(test, extra = "") {
   </div>`;
 }
 
-export function renderHeader(route = { name: "home" }, resultsCount = 0, theme = "light") {
+export function renderHeader(
+  route = { name: "home" },
+  resultsCount = 0,
+  theme = "light",
+  unreadUpdatesCount = 0,
+) {
   const activeCat =
     route.name === "category"
       ? route.cat || route.id || ""
@@ -73,9 +78,14 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
   const themeLabel = isDark ? "Включить светлую тему" : "Включить тёмную тему";
   const themeIcon = isDark ? "sun" : "moon";
   const isHome = route.name === "home";
+  const isProfile = route.name === "profile" || route.name === "compare" || route.name === "team";
+  const isUpdates = route.name === "updates";
   const isHistory = route.name === "history";
   const isSettings = route.name === "settings";
   const showMobileSubnav = route.name !== "test";
+  const updatesBadge = unreadUpdatesCount
+    ? `<span class="nav-count nav-count-new" aria-hidden="true">${unreadUpdatesCount}</span>`
+    : "";
 
   return `<header class="site-header no-print">
     <div class="container header-inner">
@@ -89,6 +99,10 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
       <nav class="header-cats" aria-label="Основная навигация">
         ${catLinks}
         <span class="hdr-sep" aria-hidden="true"></span>
+        <button class="hdr-cat${isProfile ? " active" : ""}" data-action="open-profile" data-spotlight="nav-profile"${isProfile ? ' aria-current="page"' : ""}>Профиль</button>
+        <button class="hdr-cat hdr-results${isUpdates ? " active" : ""}" data-action="open-updates" data-spotlight="nav-updates"${isUpdates ? ' aria-current="page"' : ""} aria-label="Обновления${unreadUpdatesCount ? ", новых " + unreadUpdatesCount : ""}">
+          <span>Обновления</span>${updatesBadge}
+        </button>
         <button class="hdr-cat hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}">
           <span>Результаты</span>${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}
         </button>
@@ -106,7 +120,7 @@ export function renderHeader(route = { name: "home" }, resultsCount = 0, theme =
         </button>
       </div>
     </div>
-    ${showMobileSubnav ? `<nav class="header-subnav" aria-label="Основная навигация"><div class="container header-subnav-inner">${catLinks}<button class="hdr-cat hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}"><span>Результаты</span>${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}</button></div></nav>` : ""}
+    ${showMobileSubnav ? `<nav class="header-subnav" aria-label="Основная навигация"><div class="container header-subnav-inner">${catLinks}<button class="hdr-cat${isProfile ? " active" : ""}" data-action="open-profile" data-spotlight="nav-profile"${isProfile ? ' aria-current="page"' : ""}>Профиль</button><button class="hdr-cat hdr-results${isUpdates ? " active" : ""}" data-action="open-updates" data-spotlight="nav-updates"${isUpdates ? ' aria-current="page"' : ""} aria-label="Обновления${unreadUpdatesCount ? ", новых " + unreadUpdatesCount : ""}"><span>Обновления</span>${updatesBadge}</button><button class="hdr-cat hdr-results${isHistory ? " active" : ""}" data-action="history"${isHistory ? ' aria-current="page"' : ""} aria-label="Результаты${resultsCount ? ", сохранено " + resultsCount : ""}"><span>Результаты</span>${resultsCount ? `<span class="nav-count" aria-hidden="true">${resultsCount}</span>` : ""}</button></div></nav>` : ""}
   </header>`;
 }
 
@@ -152,10 +166,13 @@ export function renderFooter() {
         <nav class="footer-col" aria-label="Сервис и информация">
           <div class="footer-heading">Сервис</div>
           <ul class="footer-list">
+            <li><button class="footer-link" data-action="open-updates">Обновления и новинки</button></li>
+            <li><button class="footer-link" data-action="open-profile">Мой сводный профиль</button></li>
+            <li><button class="footer-link" data-action="open-compare">Сравнить с другом</button></li>
+            <li><button class="footer-link" data-action="open-team">Кабинет команды</button></li>
             <li><button class="footer-link" data-action="history">Мои результаты</button></li>
             <li><button class="footer-link" data-action="settings">Настройки и экспорт</button></li>
-            <li><button class="footer-link" data-action="footer-stub" data-label="О проекте">О проекте</button></li>
-            <li><button class="footer-link" data-action="footer-stub" data-label="Обратная связь">Обратная связь</button></li>
+            <li><button class="footer-link" data-action="open-about">О проекте и контакты</button></li>
           </ul>
         </nav>
       </div>
@@ -163,6 +180,8 @@ export function renderFooter() {
       <div class="footer-bottom">
         <div class="footer-copy">
           <span>© ${year} Профориентация</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span>Максим, разработчик (<a href="https://t.me/M0HET4" target="_blank" rel="noopener noreferrer">t.me/M0HET4</a>)</span>
           <span class="footer-sep" aria-hidden="true">·</span>
           <span>Результаты — ориентир, а не приговор</span>
         </div>
@@ -180,8 +199,14 @@ export function renderStorageBanner() {
 
 export function renderShell(
   content,
-  { route = { name: "home" }, resultsCount = 0, storageOk = true, theme = "light" } = {},
+  {
+    route = { name: "home" },
+    resultsCount = 0,
+    storageOk = true,
+    theme = "light",
+    unreadUpdatesCount = 0,
+  } = {},
 ) {
   const banner = storageOk ? "" : renderStorageBanner();
-  return `${renderHeader(route, resultsCount, theme)}<main id="main" tabindex="-1"><div class="container">${banner}${content}</div></main>${renderFooter()}`;
+  return `${renderHeader(route, resultsCount, theme, unreadUpdatesCount)}<main id="main" tabindex="-1"><div class="container">${banner}${content}</div></main>${renderFooter()}`;
 }

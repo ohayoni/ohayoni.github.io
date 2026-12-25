@@ -12,6 +12,8 @@ export const emptyState = () => ({
   pos: {},
   results: [],
   notes: {},
+  seenUpdates: [],
+  seenFeatures: [],
   theme: "system",
   autoAdvance: true,
 });
@@ -32,6 +34,7 @@ export function totalSteps(meta) {
   if (meta.kind === "tournament") return (meta.motives?.length || 16) - 1;
   if (meta.kind === "workshop") return workshopTotalSteps(meta.workshop);
   if (meta.kind === "points") return meta.sections?.length || 7;
+  if (meta.kind === "swipe") return meta.items?.length || 20;
   if (isQuestionKind(meta)) return meta.questions?.length || 0;
   return 1;
 }
@@ -124,6 +127,11 @@ export function sanitizeTestAnswers(test, raw) {
       };
     case "workshop":
       return sanitizeWorkshopAnswers(test.workshop, e);
+    case "swipe":
+      (test.items || []).forEach((_, idx) => {
+        if (e[idx] === "no" || e[idx] === "maybe" || e[idx] === "ok") out[idx] = e[idx];
+      });
+      return out;
     default:
       return out;
   }
@@ -195,6 +203,24 @@ export function validateState(input) {
     for (const [id, val] of Object.entries(input.notes)) {
       if (typeof val === "string") state.notes[id] = val.slice(0, MAX_NOTE_LEN);
     }
+  }
+  if (Array.isArray(input.seenUpdates)) {
+    state.seenUpdates = [
+      ...new Set(
+        input.seenUpdates
+          .filter((x) => typeof x === "string" && /^[\w-]{1,80}$/.test(x))
+          .slice(0, 100),
+      ),
+    ];
+  }
+  if (Array.isArray(input.seenFeatures)) {
+    state.seenFeatures = [
+      ...new Set(
+        input.seenFeatures
+          .filter((x) => typeof x === "string" && /^[\w-]{1,80}$/.test(x))
+          .slice(0, 100),
+      ),
+    ];
   }
   if (Array.isArray(input.results)) {
     const seen = new Set();

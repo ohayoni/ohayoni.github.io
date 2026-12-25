@@ -8,7 +8,7 @@ export const categories = [
     brief: "К чему тянет и какие профессии подходят.",
     cardImage: "assets/cat-interests-card.webp",
     heroImage: "assets/cat-interests-hero.webp",
-    tests: ["interests", "holland", "matrix", "motives", "calling"],
+    tests: ["interests", "holland", "matrix", "motives", "calling", "day-cases"],
   },
   {
     id: "personality",
@@ -30,7 +30,7 @@ export const categories = [
     brief: "Упражнения, которые превращают выводы в гипотезы и проверку.",
     cardImage: "assets/cat-practice-card.webp",
     heroImage: "assets/cat-practice-hero.webp",
-    tests: ["hybrid-lab", "golden-zone", "t-shaped", "hybrid-pitch", "career-sprint"],
+    tests: ["anti-career", "hybrid-lab", "golden-zone", "t-shaped", "hybrid-pitch", "career-sprint"],
   },
 ];
 export const categoryOf = id => categories.find(c => c.tests.includes(id));

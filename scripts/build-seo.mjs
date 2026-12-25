@@ -397,6 +397,9 @@ Allow: /
 Disallow: /history/
 Disallow: /settings/
 Disallow: /result/
+Disallow: /profile/
+Disallow: /compare/
+Disallow: /team/
 
 Host: ohayoni.github.io
 Sitemap: ${SITE_URL}/sitemap.xml
@@ -436,7 +439,7 @@ const notFoundHtml = `<!doctype html>
 <script>
 (function(){
   var p = location.pathname.replace(/^\\/+|\\/+$/g, "");
-  if (/^(history|settings|result\\/[\\w-]+(\\/[\\w-]+)?)$/.test(p)) {
+  if (/^(history|settings|profile|team|about|updates(\\/[\\w-]+)?|compare(\\/[^/]+)?|result\\/[\\w-]+(\\/[\\w-]+)?)$/.test(p)) {
     location.replace("/#/" + p);
   }
 })();

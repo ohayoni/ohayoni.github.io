@@ -61,8 +61,8 @@ assert.equal(routeToPath({ name: "test", id: "thinking" }), "/test/thinking/");
 assert.deepEqual(SIZE, { width: 1080, height: 1350 });
 
 // Ленивый реестр и валидация ответов
-assert.equal(registry.length, 21);
-assert.ok(registry.every((x) => typeof x.loader === "function" && x.title && x.icon && x.kind));
+assert.equal(registry.length, 23);
+assert.ok(registry.every((x) => typeof x.loader === "function" && x.title && x.icon && x.kind && x.duration && x.preview));
 const thinking = await getAssessment("thinking");
 assert.equal(thinking.id, "thinking");
 assert.deepEqual(
@@ -179,5 +179,71 @@ const shareTxt = formatShareText({
   chipsTitle: "",
 });
 assert.ok(shareTxt.includes("████████ 50/30 Творец"));
+
+// Новые роуты: profile, compare, team, about, updates
+assert.equal(parseRoute("#/profile").name, "profile");
+assert.equal(parseRoute("/team/").name, "team");
+assert.equal(parseRoute("/about/").name, "about");
+assert.equal(parseRoute("#/compare/abc123").token, "abc123");
+assert.equal(parseRoute("#/updates").name, "updates");
+assert.equal(parseRoute("/updates/profile-and-ai-manual/").id, "profile-and-ai-manual");
+assert.equal(routeToPath({ name: "updates", id: "profile-and-ai-manual" }), "/updates/profile-and-ai-manual/");
+assert.equal(routeToHash({ name: "updates", id: "" }), "#/updates");
+
+// Валидация seenUpdates и seenFeatures в состоянии
+const validatedOnboarding = validateState({
+  seenUpdates: ["profile-and-ai-manual", "profile-and-ai-manual", "bad slug!", 123],
+  seenFeatures: ["nav-updates", "home-tracks"],
+});
+assert.deepEqual(validatedOnboarding.seenUpdates, ["profile-and-ai-manual"]);
+assert.deepEqual(validatedOnboarding.seenFeatures, ["nav-updates", "home-tracks"]);
+
+// Новые движки: сводный профиль, сравнение (base64), команда, ICS, навигатор
+const {
+  buildAiPrompt,
+  buildInterviewQuestions,
+  buildProfileSynthesis,
+  decodeCompareProfile,
+  encodeCompareProfile,
+  formatUserManualMarkdown,
+  generateCareerSprintIcs,
+  analyzeTeam,
+} = await import("../src/core/profile-engine.js");
+const { matchProfessions } = await import("../src/data/professions-catalog.js");
+
+const demoState = {
+  results: [
+    { id: "r1", testId: "holland", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Артистический" } },
+    { id: "r2", testId: "leonhard", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Педантичная" } },
+    { id: "r3", testId: "biotime", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Волк" } },
+    { id: "r4", testId: "belbin", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Творец" } },
+    { id: "r5", testId: "thomas", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Сотрудничество" } },
+    { id: "r6", testId: "criticism", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Деловое отношение к критике" } },
+    { id: "r7", testId: "motives", date: "2026-01-01T00:00:00Z", answers: {}, leadSummary: { name: "Творческая самореализация" } },
+    { id: "r8", testId: "anti-career", date: "2026-01-01T00:00:00Z", answers: { 0: "no", 2: "no", 6: "no" }, leadSummary: { name: "3 красных флага" } },
+  ],
+  notes: {},
+};
+const synth = buildProfileSynthesis(demoState);
+assert.ok(synth.contradictions.length >= 1, "contradictions detector should find Artistic + Pedantic");
+assert.ok(formatUserManualMarkdown(demoState).includes("Инструкция ко мне"));
+assert.ok(buildAiPrompt(demoState).includes("Артистический"));
+assert.ok(buildInterviewQuestions(demoState).length >= 7);
+const token = encodeCompareProfile(demoState, "Максим");
+const decoded = decodeCompareProfile(token);
+assert.equal(decoded.name, "Максим");
+assert.equal(decoded.holland, "Артистический");
+const teamAnalysis = analyzeTeam([
+  { name: "А", belbin: "Творец", thomas: "Сотрудничество", biotime: "Лев" },
+  { name: "Б", belbin: "Исполнитель", thomas: "Компромисс", biotime: "Волк" },
+]);
+assert.ok(teamAnalysis.missingRoles.includes("Финишер"));
+const ics = generateCareerSprintIcs({
+  hypothesis: "Тест",
+  metric: "3 отзыва",
+  steps: [{ day: "День 1", title: "Старт", body: "Проверка" }],
+});
+assert.ok(ics.includes("BEGIN:VCALENDAR") && ics.includes("BEGIN:VEVENT"));
+assert.ok(matchProfessions({ peopleSystems: 80, creativeStruct: 75, stabilityRisk: 40, depthBreadth: 40 }).length >= 20);
 
 console.log("OK: core state, migration, validation, routes, canvas dimensions, lazy module graph");

@@ -5,8 +5,45 @@ import {
   workshopAnsweredSteps,
   workshopTotalSteps,
 } from "../data/workshop-shared.js";
+import { getLeadText, latestByTest, suggestSkillsFromState } from "../core/profile-engine.js";
 import { $, escapeHTML, icon } from "../utils.js";
 import { renderBackHead } from "./shell.js";
+
+function renderWorkshopHints(test, state) {
+  const suggested = suggestSkillsFromState(state);
+  const latest = latestByTest(state.results);
+  const holland = getLeadText(latest.holland);
+  const motive = getLeadText(latest.motives);
+  if (!suggested.length && !holland && !motive) return "";
+
+  const canApplySkills = ["hybrid", "golden-zone", "t-shaped"].includes(test.workshop);
+  const hintChips = suggested.length
+    ? `<div class="chips" style="margin-top:8px">${suggested
+        .map((s) => `<span class="prof">${escapeHTML(s)}</span>`)
+        .join("")}</div>`
+    : "";
+
+  return `<div class="card card-secondary fade" style="margin-bottom:14px">
+    <div class="card-content">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px">
+        <div>
+          <div class="eyebrow">Из ваших пройденных тестов</div>
+          <div class="small muted" style="margin-top:2px">
+            ${holland ? `Профтип: <b>${escapeHTML(holland)}</b>` : ""}
+            ${holland && motive ? " · " : ""}
+            ${motive ? `Главный мотив: <b>${escapeHTML(motive)}</b>` : ""}
+          </div>
+        </div>
+        ${
+          canApplySkills && suggested.length
+            ? `<button class="btn btn-outline btn-sm" data-action="ws-autofill" data-spotlight="ws-autofill" data-id="${escapeHTML(test.id)}">${icon("sparkles")} Подставить навыки</button>`
+            : ""
+        }
+      </div>
+      ${hintChips}
+    </div>
+  </div>`;
+}
 
 function inputField(test, data, key, label, placeholder = "", type = "text") {
   return `<label class="ws-field"><span>${escapeHTML(label)}</span><input class="ws-input" type="${type}" data-ws-field="${key}" data-id="${escapeHTML(test.id)}" value="${escapeHTML(data[key] || "")}" placeholder="${escapeHTML(placeholder)}" maxlength="${type === "date" ? 10 : 500}" /></label>`;
@@ -276,6 +313,7 @@ export function renderWorkshopView(test, state) {
 
   return `${renderBackHead(test, '<span class="badge">Практическое упражнение</span>')}
     <p class="ws-intro">${escapeHTML(test.brief)} Заполненные поля автоматически сохраняются на этом устройстве. Практики помогают сформулировать гипотезы, но сами по себе не подтверждают профессиональную пригодность или рыночный спрос.</p>
+    ${renderWorkshopHints(test, state)}
     <div class="ws-stack">${body}</div>
     ${saveCard}`;
 }

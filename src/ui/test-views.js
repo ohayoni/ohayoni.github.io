@@ -1,5 +1,11 @@
 import { MAX_NOTE_LEN } from "../config.js";
-import { answeredCount, tournamentProgress } from "../state.js";
+import { getTest } from "../data/registry.js";
+import {
+  habrCareerUrl,
+  hhSearchUrl,
+  matchProfessions,
+} from "../data/professions-catalog.js";
+import { answeredCount, getTestInput, tournamentProgress } from "../state.js";
 import {
   collapseBtn,
   escapeHTML,
@@ -15,6 +21,34 @@ function renderOptionButton(value, label, pressed, keyHint) {
     <span class="kbd" aria-hidden="true">${keyHint}</span>
     <span class="option-text">${escapeHTML(label)}</span>
   </button>`;
+}
+
+export function renderTestIntro(test) {
+  const meta = getTest(test.id) || test;
+  const disclaimer = meta.softDisclaimer
+    ? `<div class="disclaimer-box" style="margin-top:14px" role="note">
+        <b>Термины без страха:</b> названия шкал взяты из классической характерологии — они описывают привычный стиль поведения, а не медицинские диагнозы.
+      </div>`
+    : "";
+
+  return `${renderBackHead(test, meta.duration ? `<span class="badge">${escapeHTML(meta.duration)}</span>` : "")}
+    <div class="card intro-card fade">
+      <div class="card-content">
+        <div class="eyebrow">Перед началом</div>
+        <h2 style="font-size:19px;margin-top:6px">${escapeHTML(test.title)}</h2>
+        <p class="small muted" style="margin-top:4px">${escapeHTML(meta.meta || test.meta || "")}</p>
+        <p style="margin-top:14px">${escapeHTML(meta.preview || test.brief)}</p>
+        ${disclaimer}
+        <div class="intro-meta-row">
+          ${meta.duration ? `<span class="badge badge-muted">${icon("clock")} ${escapeHTML(meta.duration)}</span>` : ""}
+          <span class="badge badge-muted">Прогресс сохраняется локально</span>
+          <span class="badge badge-muted">Без регистрации</span>
+        </div>
+        <div class="row" style="margin-top:20px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-lg" data-action="start-test" data-id="${escapeHTML(test.id)}">${icon("play")} Начать</button>
+        </div>
+      </div>
+    </div>`;
 }
 
 export function renderRoleExplain(role, score = null) {
@@ -44,6 +78,61 @@ export function renderRoleLegend(test) {
       ${test.roles.map((role) => renderRoleExplain(role)).join("")}
     </div>
   </details>`;
+}
+
+export function renderSwipeTest(test, state, uiState) {
+  const items = test.items || [];
+  const total = items.length;
+  const qIndex = Math.min(uiState.q || 0, total - 1);
+  const answers = state.answers[test.id] || {};
+  const doneCount = answeredCount(test, answers);
+  const current = items[qIndex];
+  const currentAnswer = answers[qIndex];
+  const allAnswered = doneCount >= total;
+  const isLast = qIndex === total - 1;
+
+  return `${renderBackHead(
+    test,
+    `${collapseBtn("btn-ghost", `data-action="reset-test" data-id="${escapeHTML(test.id)}"`, "Сбросить", "rotate-ccw")}
+     ${allAnswered ? `<button class="btn btn-primary btn-sm" data-action="finish" data-id="${escapeHTML(test.id)}">${icon("eye")} Результат</button>` : ""}`,
+  )}
+    <div class="q-progress">
+      <span class="q-counter">${qIndex + 1} / ${total}</span>
+      ${renderProgress(doneCount, total)}
+      <span class="q-counter">${pct(doneCount, total)}%</span>
+    </div>
+    <div class="card question-card swipe-card fade" id="q-card" tabindex="-1">
+      <div class="row-between">
+        <span class="q-num">Условие ${qIndex + 1} из ${total}</span>
+        <span class="badge">${escapeHTML(current.group)}</span>
+      </div>
+      <div class="q-text" style="margin-top:12px">${escapeHTML(current.label)}</div>
+      <p class="small muted" style="margin-top:8px">Насколько вам комфортно работать в таком формате каждый день?</p>
+      <div class="swipe-actions" role="group" aria-label="Оценка условия">
+        <button class="swipe-btn swipe-no${currentAnswer === "no" ? " is-picked" : ""}" data-action="swipe-answer" data-value="no" aria-pressed="${currentAnswer === "no"}">
+          <span class="kbd" aria-hidden="true">1</span>
+          <span>Точно НЕ моё</span>
+        </button>
+        <button class="swipe-btn swipe-maybe${currentAnswer === "maybe" ? " is-picked" : ""}" data-action="swipe-answer" data-value="maybe" aria-pressed="${currentAnswer === "maybe"}">
+          <span class="kbd" aria-hidden="true">2</span>
+          <span>Терпимо</span>
+        </button>
+        <button class="swipe-btn swipe-ok${currentAnswer === "ok" ? " is-picked" : ""}" data-action="swipe-answer" data-value="ok" aria-pressed="${currentAnswer === "ok"}">
+          <span class="kbd" aria-hidden="true">3</span>
+          <span>Нормально</span>
+        </button>
+      </div>
+    </div>
+    <div class="q-nav">
+      <button class="btn btn-outline" data-action="swipe-prev" ${qIndex === 0 ? "disabled" : ""}>${icon("arrow-left")} Назад</button>
+      <div class="spacer"></div>
+      ${
+        isLast && allAnswered
+          ? `<button class="btn btn-primary btn-lg" data-action="finish" data-id="${escapeHTML(test.id)}">${icon("check")} Показать красные флаги</button>`
+          : `<button class="btn btn-primary" data-action="swipe-next" ${isLast ? "disabled" : ""}>Далее ${icon("arrow-right")}</button>`
+      }
+    </div>
+    <p class="hint no-print">Клавиши: <b>1</b> — точно нет, <b>2</b> — терпимо, <b>3</b> — нормально, <b>←</b> <b>→</b> — навигация.</p>`;
 }
 
 export function renderQuestionsTest(test, state, uiState) {
@@ -224,11 +313,79 @@ export function renderBelbinTest(test, state, uiState) {
     <p class="hint no-print">Прогресс сохраняется сам. Блок засчитывается, когда распределены все 10 баллов.</p>`;
 }
 
+function renderProfessionNavigator(uiState) {
+  const sliders = uiState.navSliders || {
+    peopleSystems: 50,
+    creativeStruct: 50,
+    stabilityRisk: 50,
+    depthBreadth: 50,
+  };
+  const matches = matchProfessions(sliders).slice(0, 12);
+
+  const sliderRow = (key, leftLabel, rightLabel, val) => `
+    <label class="nav-slider-row">
+      <div class="row-between tiny muted">
+        <span>${escapeHTML(leftLabel)}</span>
+        <span class="mono">${val}%</span>
+        <span>${escapeHTML(rightLabel)}</span>
+      </div>
+      <input type="range" min="0" max="100" value="${val}" data-nav-slider="${key}">
+    </label>`;
+
+  return `<div class="card fade" style="margin-top:14px">
+    <div class="card-header row-between" style="flex-wrap:wrap;gap:8px">
+      <div>
+        <div class="card-title">Интерактивный навигатор современных профессий</div>
+        <div class="card-desc">Подкрутите 4 оси под себя или заполните автоматически из пройденных тестов.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" data-action="nav-prefill">${icon("sparkles")} Заполнить из моих тестов</button>
+    </div>
+    <div class="card-content">
+      <div class="nav-sliders-grid">
+        ${sliderRow("peopleSystems", "Люди и общение", "Системы и данные", sliders.peopleSystems)}
+        ${sliderRow("creativeStruct", "Творчество и свобода", "Структура и правила", sliders.creativeStruct)}
+        ${sliderRow("stabilityRisk", "Стабильность", "Риск и динамика", sliders.stabilityRisk)}
+        ${sliderRow("depthBreadth", "Глубокая экспертиза", "Широкая координация", sliders.depthBreadth)}
+      </div>
+      <div class="nav-results-grid" id="nav-results" style="margin-top:18px">
+        ${matches
+          .map(
+            (p) => `<div class="nav-prof-card">
+              <div class="row-between" style="gap:8px">
+                <div class="small" style="font-weight:600">${escapeHTML(p.name)}</div>
+                <span class="badge ${p.match >= 80 ? "badge-success" : "badge-primary"}">${p.match}%</span>
+              </div>
+              <div class="tiny muted" style="margin-top:2px">${escapeHTML(p.domain)}</div>
+              <p class="tiny muted" style="margin-top:6px">${escapeHTML(p.daily)}</p>
+              <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+                <a class="btn btn-outline btn-sm" href="${escapeHTML(hhSearchUrl(p.name))}" target="_blank" rel="noopener noreferrer">Вакансии на hh.ru</a>
+                <a class="btn btn-ghost btn-sm" href="${escapeHTML(habrCareerUrl(p.name))}" target="_blank" rel="noopener noreferrer">Хабр Карьера</a>
+              </div>
+            </div>`,
+          )
+          .join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
 export function renderMatrixTest(test, state, uiState) {
   const answers = state.answers[test.id] || {};
   const obj = answers.object;
   const act = answers.activity;
   const profs = obj && act ? test.professions[act]?.[obj] || [] : null;
+  const mode = uiState.matrixMode || "matrix";
+
+  const modeTabs = `<div class="track-tabs no-print" style="margin-bottom:16px" role="tablist">
+    <button type="button" class="track-tab${mode === "matrix" ? " is-active" : ""}" data-action="matrix-mode" data-mode="matrix" aria-pressed="${mode === "matrix"}">Матрица 8×8</button>
+    <button type="button" class="track-tab${mode === "navigator" ? " is-active" : ""}" data-action="matrix-mode" data-mode="navigator" data-spotlight="matrix-navigator" aria-pressed="${mode === "navigator"}">Навигатор со слайдерами и вакансиями</button>
+  </div>`;
+
+  if (mode === "navigator") {
+    return `${renderBackHead(test)}
+      ${modeTabs}
+      ${renderProfessionNavigator(uiState)}`;
+  }
 
   const objChips = test.objects
     .map(
@@ -253,8 +410,8 @@ export function renderMatrixTest(test, state, uiState) {
           </div>
           ${profs.length ? `<button class="btn btn-outline btn-sm" data-action="save-matrix" data-id="${escapeHTML(test.id)}">${icon("save")} Сохранить результат</button>` : ""}
         </div>
-        ${profs.length ? `<div class="prof-list">${profs.map((p) => `<span class="prof">${escapeHTML(p)}</span>`).join("")}</div>` : '<p class="small muted" style="margin-top:12px">Для этого сочетания профессий нет — попробуйте другое.</p>'}
-        <p class="small muted" style="margin-top:14px">Присмотритесь: почитайте, поговорите с практиками, попробуйте сами.</p>
+        ${profs.length ? `<div class="prof-list">${profs.map((p) => `<a class="prof prof-link" href="${escapeHTML(hhSearchUrl(p))}" target="_blank" rel="noopener noreferrer" title="Посмотреть вакансии на hh.ru">${escapeHTML(p)}</a>`).join("")}</div>` : '<p class="small muted" style="margin-top:12px">Для этого сочетания профессий нет — попробуйте другое.</p>'}
+        <p class="small muted" style="margin-top:14px">Нажмите на любую профессию, чтобы посмотреть актуальные вакансии и зарплатные вилки на hh.ru.</p>
       </div>`
     : "";
 
@@ -291,7 +448,8 @@ export function renderMatrixTest(test, state, uiState) {
     test,
     collapseBtn("btn-outline", `data-action="toggle-table" aria-expanded="${Boolean(uiState.showTable)}"`, uiState.showTable ? "Скрыть таблицу" : "Вся таблица", "table"),
   )}
-    <p class="muted small" style="margin-bottom:22px">${escapeHTML(test.brief)} Два коротких вопроса — и список готов.</p>
+    ${modeTabs}
+    <p class="muted small" style="margin-bottom:22px">${escapeHTML(test.brief)}</p>
 
     <div class="card"><div class="card-content">
       <div class="card-title">1. С кем или с чем хотите работать?</div>
@@ -394,11 +552,17 @@ export function renderReflectionTest(test, state) {
     </div></div>`;
 }
 
-export function renderTestView(test, state, uiState) {
+export function renderTestView(test, state, uiState = {}) {
+  const input = getTestInput(state, test);
+  const done = answeredCount(test, input);
+  if (uiState.showIntro && done === 0 && test.kind !== "matrix") {
+    return renderTestIntro(test);
+  }
   if (test.kind === "matrix") return renderMatrixTest(test, state, uiState);
   if (test.kind === "points") return renderBelbinTest(test, state, uiState);
   if (test.kind === "tournament") return renderTournamentTest(test, state);
   if (test.kind === "reflection") return renderReflectionTest(test, state);
+  if (test.kind === "swipe") return renderSwipeTest(test, state, uiState);
   return renderQuestionsTest(test, state, uiState);
 }
 

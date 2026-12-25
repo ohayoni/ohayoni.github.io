@@ -8,7 +8,15 @@ function parseSegments(raw) {
   const [name, rawId, rawExtra] = cleaned.split("/");
   const id = rawId ? decodeURIComponent(rawId) : "";
   const extra = rawExtra ? decodeURIComponent(rawExtra) : "";
-  if (name === "history" || name === "settings") return { name };
+  if (name === "history" || name === "settings" || name === "profile" || name === "team" || name === "about") {
+    return { name };
+  }
+  if (name === "compare") {
+    return { name: "compare", token: id || "" };
+  }
+  if (name === "updates") {
+    return { name: "updates", id: /^[\w-]{1,80}$/.test(id || "") ? id : "" };
+  }
   if (name === "category" && id) return { name: "category", id, cat: id };
   if (name === "test" && id) return { name: "test", id };
   if (name === "result" && id) {
@@ -42,6 +50,16 @@ export function routeToHash(route) {
       return "#/history";
     case "settings":
       return "#/settings";
+    case "profile":
+      return "#/profile";
+    case "team":
+      return "#/team";
+    case "about":
+      return "#/about";
+    case "compare":
+      return route.token ? `#/compare/${encodeURIComponent(route.token)}` : "#/compare";
+    case "updates":
+      return route.id ? `#/updates/${encodeURIComponent(route.id)}` : "#/updates";
     case "category":
       return `#/category/${encodeURIComponent(route.cat || route.id)}`;
     case "test":
@@ -65,6 +83,16 @@ export function routeToPath(route) {
       return "/history/";
     case "settings":
       return "/settings/";
+    case "profile":
+      return "/profile/";
+    case "team":
+      return "/team/";
+    case "about":
+      return "/about/";
+    case "compare":
+      return route.token ? `/compare/${encodeURIComponent(route.token)}/` : "/compare/";
+    case "updates":
+      return route.id ? `/updates/${encodeURIComponent(route.id)}/` : "/updates/";
     case "category":
       return `/category/${encodeURIComponent(route.cat || route.id)}/`;
     case "test":

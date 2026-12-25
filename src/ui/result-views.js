@@ -1,7 +1,34 @@
+import { getTest } from "../data/registry.js";
 import { EXPERIMENT_CHECKS } from "../data/workshop-shared.js";
 import { escapeHTML, formatDate, icon, pct, pluralPoints } from "../utils.js";
 import { renderBackHead } from "./shell.js";
 import { renderRoleExplain } from "./test-views.js";
+
+const NEXT_STEPS = {
+  interests: ["holland", "matrix", "golden-zone"],
+  holland: ["matrix", "day-cases", "hybrid-lab"],
+  matrix: ["day-cases", "motives", "career-sprint"],
+  motives: ["anti-career", "golden-zone", "career-sprint"],
+  calling: ["motives", "golden-zone", "career-sprint"],
+  "day-cases": ["belbin", "matrix", "t-shaped"],
+  thinking: ["interests", "belbin", "t-shaped"],
+  leonhard: ["coping-norman", "criticism", "anti-career"],
+  "seven-radicals": ["belbin", "thomas", "hybrid-pitch"],
+  temperament: ["biotime", "thinking", "holland"],
+  "emotional-intelligence": ["thomas", "criticism", "belbin"],
+  belbin: ["thomas", "day-cases", "t-shaped"],
+  "coping-norman": ["coping-lazarus", "biotime", "anti-career"],
+  "coping-lazarus": ["thomas", "criticism", "anti-career"],
+  thomas: ["criticism", "belbin", "emotional-intelligence"],
+  biotime: ["temperament", "anti-career", "career-sprint"],
+  criticism: ["thomas", "emotional-intelligence", "hybrid-pitch"],
+  "anti-career": ["motives", "matrix", "career-sprint"],
+  "hybrid-lab": ["golden-zone", "hybrid-pitch", "career-sprint"],
+  "golden-zone": ["t-shaped", "hybrid-pitch", "career-sprint"],
+  "t-shaped": ["hybrid-pitch", "career-sprint", "belbin"],
+  "hybrid-pitch": ["career-sprint", "day-cases", "motives"],
+  "career-sprint": ["anti-career", "hybrid-pitch", "motives"],
+};
 
 function fieldRow(label, value) {
   return `<div class="ws-result-field"><div class="eyebrow">${escapeHTML(label)}</div><p>${escapeHTML(value || "—")}</p></div>`;
@@ -11,6 +38,44 @@ function tagList(items) {
   return items && items.length
     ? `<div class="prof-list">${items.map((item) => `<span class="prof">${escapeHTML(item)}</span>`).join("")}</div>`
     : '<p class="small muted">Пока нет совпадений.</p>';
+}
+
+function renderSoftDisclaimer(testId) {
+  if (testId !== "leonhard" && testId !== "seven-radicals") return "";
+  return `<div class="disclaimer-box" role="note">
+    <b>Термины без страха:</b> слова вроде «шизоидный», «истероидный», «эпилептоидный» или «дистимический» пришли из классической характерологии. Здесь они описывают <b>привычный стиль поведения и энергии</b>, а не медицинский диагноз. У любого здорового человека сочетаются разные черты.
+  </div>`;
+}
+
+function renderNextSteps(testId) {
+  const ids = NEXT_STEPS[testId] || ["interests", "holland", "career-sprint"];
+  const cards = ids
+    .map(getTest)
+    .filter(Boolean)
+    .map(
+      (meta) => `<button class="next-step-card" data-action="open-test" data-id="${escapeHTML(meta.id)}">
+        <span class="pr-icon" aria-hidden="true">${icon(meta.icon)}</span>
+        <span class="next-step-main">
+          <span class="small" style="font-weight:600;display:block">${escapeHTML(meta.title)}</span>
+          <span class="tiny muted">${escapeHTML(meta.duration || meta.meta)}</span>
+        </span>
+        ${icon("arrow-right")}
+      </button>`,
+    )
+    .join("");
+
+  return `<section class="card card-secondary no-print fade" style="margin-top:20px">
+    <div class="card-content">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div>
+          <h2 style="font-size:15px">Что делать дальше</h2>
+          <p class="small muted">Уточните результат смежной методикой или посмотрите единую картину в сводном профиле.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" data-action="open-profile">${icon("sparkles")} Мой сводный профиль</button>
+      </div>
+      <div class="next-steps-grid">${cards}</div>
+    </div>
+  </section>`;
 }
 
 function renderWorkshopResult(test, computed, rid) {
@@ -89,7 +154,7 @@ function renderWorkshopResult(test, computed, rid) {
         ${fieldRow("Пример", computed.example)}
         ${fieldRow("Метрика", computed.metric)}
       </div>
-      <p class="small muted">Пример из презентации с +23% к кликам и +15% к удержанию — иллюстрация формата. Используйте только собственные подтверждённые результаты и цифры.</p>
+      <p class="small muted">Пример с +23% к кликам и +15% к удержанию — иллюстрация формата. Используйте только собственные подтверждённые результаты и цифры.</p>
     </div></div>`;
   }
 
@@ -111,7 +176,10 @@ function renderWorkshopResult(test, computed, rid) {
       ${fieldRow("Критерий успеха", computed.metric)}
     </div>
     <div class="result-block">
-      <h3>План на 7 дней</h3>
+      <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0">План на 7 дней</h3>
+        <button class="btn btn-primary btn-sm no-print" data-action="export-sprint-ics" data-spotlight="sprint-ics" data-id="${escapeHTML(test.id)}" data-rid="${escapeHTML(rid || "")}">${icon("clock")} Добавить план в календарь (.ics)</button>
+      </div>
       <div class="ws-timeline">${(computed.steps || []).map((step) => `<div><b>${escapeHTML(step.day)}</b><span><strong>${escapeHTML(step.title)}</strong><br>${escapeHTML(step.body)}</span></div>`).join("")}</div>
     </div>
     <div class="result-block"><h3>Статус проверок</h3><div class="ws-check-list">${checksHtml}</div></div>
@@ -205,7 +273,7 @@ export function renderResultBody(test, computed, rid = "") {
         </div></div>`
       : "";
 
-  return `<div class="card"><div class="card-content">
+  return `${renderSoftDisclaimer(test.id)}<div class="card"><div class="card-content">
     <div class="lead-box">
       <div class="eyebrow">Главное</div>
       <h3 style="margin-top:6px">${escapeHTML(computed.lead.name)}</h3>
@@ -240,8 +308,10 @@ export function renderResultView(test, record, computed) {
     ${renderResultBody(test, computed, record.id)}
     <div class="row no-print" style="margin-top:24px;flex-wrap:wrap">
       <button class="btn btn-primary" data-action="share" data-id="${escapeHTML(test.id)}" data-rid="${escapeHTML(record.id)}">${icon("share")} Поделиться</button>
+      <button class="btn btn-outline" data-action="print-dossier">${icon("download")} PDF / Печать</button>
       <button class="btn btn-outline" data-action="restart" data-id="${escapeHTML(test.id)}">${icon("rotate-ccw")} Пройти заново</button>
-    </div>`;
+    </div>
+    ${renderNextSteps(test.id)}`;
 }
 
 export const renderResult = renderResultView;

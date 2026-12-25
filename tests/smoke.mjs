@@ -12,7 +12,7 @@ import { renderHistory } from "../src/ui/history.js";
 import { renderSettings } from "../src/ui/settings.js";
 
 // 1. Проверяем целостность реестра и категорий
-assert.equal(registry.length, 21);
+assert.equal(registry.length, 23);
 assert.equal(categories.length, 3);
 const catTestIds = categories.flatMap((c) => c.tests);
 assert.equal(new Set(catTestIds).size, registry.length);
@@ -115,6 +115,9 @@ for (const item of registry) {
   } else if (test.kind === "workshop") {
     answers = sampleWorkshopAnswers[test.workshop];
     assert.ok(isWorkshopReady(test.workshop, answers), `${item.id} sample not ready`);
+  } else if (test.kind === "swipe") {
+    assert.equal(test.items.length, item.totalSteps);
+    answers = Object.fromEntries(test.items.map((_, i) => [i, i % 3 === 0 ? "no" : i % 3 === 1 ? "maybe" : "ok"]));
   }
 
   const computed = test.compute(answers);
@@ -157,6 +160,47 @@ const histHtml = renderHistory(state.results, (_meta, rec) => rec.leadSummary ||
 assert.ok(histHtml.includes("Результаты"), "history missing heading");
 const settingsHtml = renderSettings(state);
 assert.ok(settingsHtml.includes("Настройки"), "settings missing heading");
+
+// 5b. Проверяем рендер новых страниц: профиль, сравнение, команда, о проекте
+const { renderProfile } = await import("../src/ui/profile.js");
+const { renderCompare } = await import("../src/ui/compare.js");
+const { renderTeam } = await import("../src/ui/team.js");
+const { renderAbout } = await import("../src/ui/about.js");
+const profileHtml = renderProfile(state, (_meta, rec) => rec.leadSummary?.name || "");
+assert.ok(profileHtml.includes("Мой сводный профиль"), "profile missing heading");
+assert.ok(profileHtml.includes("Инструкция ко мне"), "profile missing manual");
+assert.ok(profileHtml.includes("Промпт для ИИ-разбора"), "profile missing ai prompt");
+const compareHtml = renderCompare(state, {});
+assert.ok(compareHtml.includes("Сравнение с другом"), "compare missing heading");
+const teamHtml = renderTeam([{ name: "Анна", belbin: "Творец", thomas: "Компромисс", biotime: "Медведь", holland: "Артистический" }]);
+assert.ok(teamHtml.includes("Кабинет команды"), "team missing heading");
+const aboutHtml = renderAbout();
+assert.ok(aboutHtml.includes("Максим, разработчик"), "about missing author");
+assert.ok(aboutHtml.includes("t.me/M0HET4"), "about missing author telegram");
+
+// 5c. Раздел «Обновления» и контекстный онбординг новинок
+const { updates, countUnreadUpdates } = await import("../src/data/updates.js");
+const { renderUpdates } = await import("../src/ui/updates.js");
+const { SPOTLIGHTS, getUnseenSpotlightsForRoute } = await import("../src/core/onboarding.js");
+assert.ok(updates.length >= 4, "updates must have articles");
+assert.equal(countUnreadUpdates([]), updates.length);
+assert.equal(countUnreadUpdates([updates[0].id]), updates.length - 1);
+const updatesListHtml = renderUpdates(state);
+assert.ok(updatesListHtml.includes("Обновления и новинки"), "updates list missing heading");
+assert.ok(updatesListHtml.includes(updates[0].title), "updates list missing latest article");
+const updateArticleHtml = renderUpdates(state, updates[0].id);
+assert.ok(updateArticleHtml.includes(updates[0].body[0]), "update article missing body");
+assert.ok(SPOTLIGHTS.length >= 6, "spotlights registry must have items");
+assert.ok(
+  getUnseenSpotlightsForRoute("home", []).some((s) => s.id === "nav-updates"),
+  "home should have nav-updates spotlight",
+);
+assert.ok(
+  !getUnseenSpotlightsForRoute("home", ["nav-updates"]).some((s) => s.id === "nav-updates"),
+  "seen spotlight must be filtered out",
+);
+assert.ok(homeHtml.includes('data-spotlight="home-tracks"'), "home missing tracks spotlight marker");
+assert.ok(profileHtml.includes('data-spotlight="profile-ai"'), "profile missing ai spotlight marker");
 
 // 6. Новостная карусель в hero и поиск по методикам
 const { homeNews } = await import("../src/data/news.js");

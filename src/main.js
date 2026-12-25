@@ -36,6 +36,27 @@ import { renderWorkshopView, updateWorkshopPreview } from "./ui/workshop-views.j
 import { renderResultView } from "./ui/result-views.js";
 import { renderHistory } from "./ui/history.js";
 import { renderSettings } from "./ui/settings.js";
+import { renderProfile } from "./ui/profile.js";
+import { renderCompare } from "./ui/compare.js";
+import { renderTeam } from "./ui/team.js";
+import { renderAbout } from "./ui/about.js";
+import { renderUpdates } from "./ui/updates.js";
+import { countUnreadUpdates, updates } from "./data/updates.js";
+import {
+  getAllSpotlightIds,
+  mountSpotlight,
+  stopSpotlight,
+} from "./core/onboarding.js";
+import {
+  buildAiPrompt,
+  buildInterviewQuestions,
+  formatUserManualMarkdown,
+  generateCareerSprintIcs,
+  getLeadText,
+  inferNavigatorSliders,
+  latestByTest,
+  suggestSkillsFromState,
+} from "./core/profile-engine.js";
 
 const appEl = $("#app");
 const loadedTests = new Map();
@@ -44,7 +65,24 @@ let shareModule = null;
 let state = loadState();
 let storageOk = probeStorage();
 let route = { name: "home" };
-let uiState = { q: 0, showGrid: false, showTable: false };
+let uiState = {
+  q: 0,
+  showGrid: false,
+  showTable: false,
+  showIntro: false,
+  activeTrack: "quick",
+  matrixMode: "matrix",
+  navSliders: {
+    peopleSystems: 50,
+    creativeStruct: 50,
+    stabilityRisk: 50,
+    depthBreadth: 50,
+  },
+  historyDiff: null,
+  compareName: "",
+  compareToken: "",
+  teamMembers: [],
+};
 
 let saveTimer = null;
 let autoAdvanceTimer = null;
@@ -270,6 +308,24 @@ function applySeoMeta(r) {
   setMeta('meta[name="twitter:description"]', "content", seo.description);
 }
 
+function markFeatureSeen(featureId) {
+  if (!featureId) return;
+  if (!Array.isArray(state.seenFeatures)) state.seenFeatures = [];
+  if (!state.seenFeatures.includes(featureId)) {
+    state.seenFeatures.push(featureId);
+    persistNow();
+  }
+}
+
+function markUpdateRead(updateId) {
+  if (!updateId) return;
+  if (!Array.isArray(state.seenUpdates)) state.seenUpdates = [];
+  if (!state.seenUpdates.includes(updateId)) {
+    state.seenUpdates.push(updateId);
+    persistNow();
+  }
+}
+
 function mountHtml(content, opts = {}) {
   applyTheme();
   applySeoMeta(route);
@@ -279,9 +335,24 @@ function mountHtml(content, opts = {}) {
     resultsCount: state.results.length,
     storageOk,
     theme: resolvedTheme(),
+    unreadUpdatesCount: countUnreadUpdates(state.seenUpdates),
   });
   stopHeroNews();
   mountHeroNews();
+  stopSpotlight();
+  mountSpotlight(route, state, {
+    onSeen: (featureId) => markFeatureSeen(featureId),
+    onDismissAll: () => {
+      state.seenFeatures = [
+        ...new Set([...(state.seenFeatures || []), ...getAllSpotlightIds()]),
+      ];
+      persistNow();
+      showToast("Подсказки скрыты — вернуть их можно в Настройках");
+    },
+    onOpenUpdate: (updateId) => {
+      router.navigate({ name: "updates", id: updateId || "" });
+    },
+  });
   if (opts.focus) {
     const node = $(opts.focus);
     if (node) {
@@ -297,21 +368,41 @@ function mountHtml(content, opts = {}) {
 
 function renderCurrent(opts = {}) {
   if (route.name === "home") {
-    mountHtml(renderHome(state, getLeadNameFor), opts);
+    mountHtml(renderHome(state, getLeadNameFor, uiState.activeTrack), opts);
+    return;
+  }
+  if (route.name === "profile") {
+    mountHtml(renderProfile(state, getLeadNameFor), opts);
+    return;
+  }
+  if (route.name === "compare") {
+    mountHtml(renderCompare(state, uiState), opts);
+    return;
+  }
+  if (route.name === "team") {
+    mountHtml(renderTeam(uiState.teamMembers), opts);
+    return;
+  }
+  if (route.name === "about") {
+    mountHtml(renderAbout(), opts);
+    return;
+  }
+  if (route.name === "updates") {
+    mountHtml(renderUpdates(state, route.id || null), opts);
     return;
   }
   if (route.name === "category") {
     const cat = categories.find((c) => c.id === (route.cat || route.id));
     if (!cat) {
       route = { name: "home" };
-      mountHtml(renderHome(state, getLeadNameFor), opts);
+      mountHtml(renderHome(state, getLeadNameFor, uiState.activeTrack), opts);
       return;
     }
     mountHtml(renderCategory(cat, state), opts);
     return;
   }
   if (route.name === "history") {
-    mountHtml(renderHistory(state.results, getLeadSummaryFor), opts);
+    mountHtml(renderHistory(state.results, getLeadSummaryFor, uiState.historyDiff), opts);
     return;
   }
   if (route.name === "settings") {
@@ -392,12 +483,28 @@ async function handleRoute(incoming) {
         uiState.q = clamp(state.pos[test.id] ?? 0, 0, test.questions.length - 1);
       } else if (test.kind === "points") {
         uiState.q = clamp(state.pos[test.id] ?? 0, 0, test.sections.length - 1);
+      } else if (test.kind === "swipe") {
+        uiState.q = clamp(state.pos[test.id] ?? 0, 0, (test.items?.length || 1) - 1);
       } else {
         uiState.q = 0;
       }
       uiState.showGrid = false;
       uiState.showTable = false;
+      uiState.showIntro =
+        test.kind !== "workshop" &&
+        test.kind !== "matrix" &&
+        answeredCount(test, getTestInput(state, test)) === 0;
     }
+  }
+
+  if (route.name === "compare" && route.token) {
+    uiState.compareToken = route.token;
+  }
+  if (route.name === "updates" && route.id) {
+    markUpdateRead(route.id);
+  }
+  if (route.name !== "history") {
+    uiState.historyDiff = null;
   }
 
   if (route.name === "result") {
@@ -431,7 +538,7 @@ async function handleRoute(incoming) {
   renderCurrent({ enter: true, focusMain: true });
   window.scrollTo(0, 0);
 
-  if (route.name === "home" || route.name === "history") {
+  if (route.name === "home" || route.name === "history" || route.name === "profile" || route.name === "compare") {
     backfillMissingSummaries();
   }
 }
@@ -454,11 +561,32 @@ function answerQuestion(test, rawValue) {
   renderCurrent({ focus: `[data-action="answer"][data-value="${rawValue}"]` });
 
   if (state.autoAdvance && qIndex < test.questions.length - 1) {
+    const pickedBtn = $(`[data-action="answer"][data-value="${rawValue}"]`);
+    if (pickedBtn) pickedBtn.classList.add("is-picked");
     autoAdvanceTimer = setTimeout(() => {
       if (route.name !== "test" || route.id !== test.id || uiState.q !== qIndex) return;
       setQuestionIndex(test, qIndex + 1);
       renderCurrent({ enter: true, focus: "#q-card" });
-    }, 260);
+    }, 380);
+  }
+}
+
+function answerSwipe(test, val) {
+  if (route.name !== "test" || route.id !== test.id || test.kind !== "swipe") return;
+  cancelAutoAdvance();
+  const qIndex = uiState.q;
+  if (!state.answers[test.id]) state.answers[test.id] = {};
+  state.answers[test.id][qIndex] = val;
+  persistNow();
+  renderCurrent({ focus: `[data-action="swipe-answer"][data-value="${val}"]` });
+  if (qIndex < test.items.length - 1) {
+    autoAdvanceTimer = setTimeout(() => {
+      if (route.name !== "test" || route.id !== test.id || uiState.q !== qIndex) return;
+      uiState.q = clamp(qIndex + 1, 0, test.items.length - 1);
+      state.pos[test.id] = uiState.q;
+      persistNow();
+      renderCurrent({ enter: true, focus: "#q-card" });
+    }, 320);
   }
 }
 
@@ -578,6 +706,259 @@ async function ensureShareModule() {
 const actions = {
   home() {
     router.navigate({ name: "home" });
+  },
+  "open-profile"() {
+    router.navigate({ name: "profile" });
+  },
+  "open-compare"() {
+    router.navigate({ name: "compare", token: uiState.compareToken || "" });
+  },
+  "open-team"() {
+    router.navigate({ name: "team" });
+  },
+  "open-about"() {
+    router.navigate({ name: "about" });
+  },
+  "open-updates"() {
+    router.navigate({ name: "updates", id: "" });
+  },
+  "open-update"(el) {
+    const id = el.dataset.updateId || "";
+    if (id) markUpdateRead(id);
+    router.navigate({ name: "updates", id });
+  },
+  "mark-updates-read"() {
+    state.seenUpdates = updates.map((u) => u.id);
+    persistNow();
+    renderCurrent();
+    showToast("Все обновления отмечены прочитанными");
+  },
+  "reset-onboarding"() {
+    state.seenFeatures = [];
+    persistNow();
+    router.navigate({ name: "home" });
+    showToast("Подсказки по новинкам снова включены");
+  },
+  "select-track"(el) {
+    uiState.activeTrack = el.dataset.track || "quick";
+    renderCurrent();
+  },
+  "start-test"() {
+    uiState.showIntro = false;
+    renderCurrent({ enter: true, focus: "#q-card" });
+  },
+  "swipe-answer"(el, meta) {
+    const test = meta && loadedTests.get(meta.id);
+    if (test) answerSwipe(test, el.dataset.value);
+  },
+  "swipe-prev"(el, meta) {
+    const test = meta && loadedTests.get(meta.id);
+    if (!test || test.kind !== "swipe") return;
+    cancelAutoAdvance();
+    uiState.q = clamp(uiState.q - 1, 0, test.items.length - 1);
+    state.pos[test.id] = uiState.q;
+    persistNow();
+    renderCurrent({ enter: true, focus: "#q-card" });
+  },
+  "swipe-next"(el, meta) {
+    const test = meta && loadedTests.get(meta.id);
+    if (!test || test.kind !== "swipe") return;
+    cancelAutoAdvance();
+    uiState.q = clamp(uiState.q + 1, 0, test.items.length - 1);
+    state.pos[test.id] = uiState.q;
+    persistNow();
+    renderCurrent({ enter: true, focus: "#q-card" });
+  },
+  "matrix-mode"(el) {
+    uiState.matrixMode = el.dataset.mode === "navigator" ? "navigator" : "matrix";
+    renderCurrent();
+  },
+  "nav-prefill"() {
+    const inferred = inferNavigatorSliders(state);
+    if (!inferred.signals) {
+      showToast("Пройдите хотя бы один тест (Холланд, Склонности или Мотивы)");
+      return;
+    }
+    uiState.navSliders = {
+      peopleSystems: inferred.peopleSystems,
+      creativeStruct: inferred.creativeStruct,
+      stabilityRisk: inferred.stabilityRisk,
+      depthBreadth: inferred.depthBreadth,
+    };
+    renderCurrent();
+    showToast("Слайдеры настроены по вашим результатам");
+  },
+  "ws-autofill"(el, meta) {
+    if (!meta || meta.kind !== "workshop") return;
+    const suggested = suggestSkillsFromState(state);
+    if (!suggested.length) {
+      showToast("Нет подсказок — пройдите сначала тесты интересов или Холланда");
+      return;
+    }
+    const data = state.answers[meta.id] || (state.answers[meta.id] = {});
+    if (meta.workshop === "hybrid") {
+      data.skills = [...new Set([...(data.skills || []), ...suggested])].slice(0, 30);
+    } else if (meta.workshop === "golden-zone") {
+      data.likes = [...new Set([...(data.likes || []), ...suggested.slice(0, 4)])];
+      data.strengths = [...new Set([...(data.strengths || []), ...suggested.slice(0, 4)])];
+    } else if (meta.workshop === "t-shaped") {
+      if (!(data.deepAreas && data.deepAreas.length)) {
+        data.deepAreas = suggested.slice(0, 2);
+        data.depthRatings = data.depthRatings || {};
+        data.deepAreas.forEach((a) => { data.depthRatings[a] = data.depthRatings[a] || 3; });
+      }
+      data.breadth = [...new Set([...(data.breadth || []), ...suggested.slice(2, 6)])].filter(
+        (x) => !(data.deepAreas || []).includes(x),
+      );
+    }
+    data.done = false;
+    persistNow();
+    renderCurrent();
+    showToast("Навыки из ваших тестов добавлены");
+  },
+  async "copy-ai-prompt"() {
+    try {
+      await navigator.clipboard.writeText(buildAiPrompt(state));
+      showToast("Промпт для ИИ скопирован — вставьте в ChatGPT, Claude или Gemini");
+    } catch {
+      showToast("Не удалось скопировать промпт");
+    }
+  },
+  async "copy-manual"() {
+    try {
+      await navigator.clipboard.writeText(formatUserManualMarkdown(state));
+      showToast("«Инструкция ко мне» скопирована в Markdown");
+    } catch {
+      showToast("Не удалось скопировать текст");
+    }
+  },
+  async "copy-interview"() {
+    try {
+      const text = buildInterviewQuestions(state)
+        .map((item, i) => `${i + 1}. ${item.q} (${item.why})`)
+        .join("\n");
+      await navigator.clipboard.writeText(text);
+      showToast("Вопросы для собеседования скопированы");
+    } catch {
+      showToast("Не удалось скопировать список");
+    }
+  },
+  "print-dossier"() {
+    window.print();
+  },
+  async "export-sprint-ics"(el, meta) {
+    if (!meta || meta.workshop !== "experiment") return;
+    const test = await loadTestModule(meta.id);
+    if (!test) return;
+    const record = el.dataset.rid
+      ? state.results.find((r) => r.id === el.dataset.rid)
+      : latestResult(meta.id);
+    const answers = record ? record.answers : state.answers[meta.id] || {};
+    const computed = test.compute(answers);
+    const ics = generateCareerSprintIcs(computed);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    a.download = "career-sprint-7-days.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast("Файл календаря (.ics) скачан");
+  },
+  async "compare-history"(el) {
+    const testId = el.dataset.id;
+    const rid = el.dataset.rid;
+    const prevRid = el.dataset.prevRid;
+    const currRec = state.results.find((r) => r.id === rid);
+    const prevRec = state.results.find((r) => r.id === prevRid);
+    if (!currRec || !prevRec) return;
+    const test = await loadTestModule(testId);
+    if (!test) return;
+    const curr = test.compute(currRec.answers);
+    const prev = test.compute(prevRec.answers);
+    const prevMap = new Map((prev.scales || []).map((s) => [s.name, s.value]));
+    const scales = (curr.scales || [])
+      .filter((s) => typeof s.value === "number" && prevMap.has(s.name))
+      .map((s) => {
+        const pv = prevMap.get(s.name);
+        return {
+          name: s.name,
+          prev: pv,
+          curr: s.value,
+          delta: Math.round((s.value - pv) * 10) / 10,
+        };
+      });
+    uiState.historyDiff = {
+      title: test.title,
+      prevDate: prevRec.date,
+      currDate: currRec.date,
+      prevLead: prev.lead?.name || "",
+      currLead: curr.lead?.name || "",
+      scales,
+    };
+    renderCurrent();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  "close-diff"() {
+    uiState.historyDiff = null;
+    renderCurrent();
+  },
+  async "copy-compare-link"() {
+    const input = $("#compare-my-url");
+    if (!input) return;
+    try {
+      await navigator.clipboard.writeText(input.value);
+      showToast("Ссылка для сравнения скопирована");
+    } catch {
+      input.select();
+      showToast("Выделите и скопируйте ссылку");
+    }
+  },
+  "apply-compare-peer"() {
+    const input = $("#compare-peer-input");
+    if (!input) return;
+    uiState.compareToken = input.value.trim();
+    renderCurrent();
+  },
+  "team-import"() {
+    const input = $("#team-import-files");
+    if (input) {
+      input.value = "";
+      input.click();
+    }
+  },
+  "team-add-self"() {
+    const latest = latestByTest(state.results);
+    uiState.teamMembers.push({
+      name: "Мой профиль",
+      belbin: getLeadText(latest.belbin),
+      thomas: getLeadText(latest.thomas),
+      biotime: getLeadText(latest.biotime),
+      holland: getLeadText(latest.holland),
+    });
+    renderCurrent();
+    showToast("Ваш профиль добавлен в команду");
+  },
+  "team-demo"() {
+    uiState.teamMembers = [
+      { name: "Анна (PM)", belbin: "Председатель + Исследователь ресурсов", thomas: "Сотрудничество", biotime: "Медведь", holland: "Предпринимательский" },
+      { name: "Дмитрий (Tech Lead)", belbin: "Эксперт + Творец", thomas: "Компромисс", biotime: "Волк", holland: "Интеллектуальный" },
+      { name: "Елена (Дизайнер)", belbin: "Творец + Душа команды", thomas: "Приспособление", biotime: "Медведь", holland: "Артистический" },
+      { name: "Игорь (Разработчик)", belbin: "Исполнитель", thomas: "Избегание", biotime: "Лев", holland: "Реалистический" },
+    ];
+    renderCurrent();
+    showToast("Загружена демо-команда (4 участника)");
+  },
+  "team-remove"(el) {
+    const idx = Number(el.dataset.index);
+    if (Number.isInteger(idx) && idx >= 0) {
+      uiState.teamMembers.splice(idx, 1);
+      renderCurrent();
+    }
+  },
+  "team-clear"() {
+    uiState.teamMembers = [];
+    renderCurrent();
   },
   "open-category"(el) {
     router.navigate({ name: "category", cat: el.dataset.cat });
@@ -1022,6 +1403,16 @@ document.addEventListener("input", (event) => {
     updateSearchResults(target.value);
     return;
   }
+  if (target.id === "compare-name") {
+    uiState.compareName = String(target.value || "").slice(0, 40);
+    renderCurrent({ focus: "#compare-name" });
+    return;
+  }
+  if (target.dataset && target.dataset.navSlider) {
+    uiState.navSliders[target.dataset.navSlider] = Number(target.value);
+    renderCurrent({ focus: `[data-nav-slider="${target.dataset.navSlider}"]` });
+    return;
+  }
   const wsField = target.closest && target.closest("[data-ws-field]");
   if (wsField) {
     const meta = getTest(wsField.dataset.id);
@@ -1074,6 +1465,47 @@ document.addEventListener("change", (event) => {
   if (target.matches && target.matches('input[data-setting="autoAdvance"]')) {
     state.autoAdvance = target.checked;
     persistNow();
+    return;
+  }
+
+  if (target.id === "team-import-files") {
+    const files = [...(target.files || [])];
+    if (!files.length) return;
+    Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = validateState(JSON.parse(reader.result));
+                const latest = latestByTest(parsed.results);
+                const cleanName = file.name.replace(/\.json$/i, "").replace(/^proforient-/i, "Участник ");
+                resolve({
+                  name: cleanName.slice(0, 40),
+                  belbin: getLeadText(latest.belbin),
+                  thomas: getLeadText(latest.thomas),
+                  biotime: getLeadText(latest.biotime),
+                  holland: getLeadText(latest.holland),
+                });
+              } catch {
+                resolve(null);
+              }
+            };
+            reader.onerror = () => resolve(null);
+            reader.readAsText(file);
+          }),
+      ),
+    ).then((loaded) => {
+      const valid = loaded.filter(Boolean);
+      if (!valid.length) {
+        showToast("Не удалось прочитать JSON-файлы");
+        return;
+      }
+      uiState.teamMembers.push(...valid);
+      renderCurrent();
+      showToast(`Добавлено участников: ${valid.length}`);
+    });
     return;
   }
 
@@ -1165,6 +1597,26 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
+  if (test.kind === "swipe") {
+    if (event.key === "1") {
+      event.preventDefault();
+      answerSwipe(test, "no");
+    } else if (event.key === "2") {
+      event.preventDefault();
+      answerSwipe(test, "maybe");
+    } else if (event.key === "3") {
+      event.preventDefault();
+      answerSwipe(test, "ok");
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      actions["swipe-prev"](null, test);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      actions["swipe-next"](null, test);
+    }
+    return;
+  }
+
   if (!isQuestionKind(test)) return;
   if (event.key === "ArrowLeft") {
     event.preventDefault();
@@ -1199,3 +1651,15 @@ document.addEventListener("keydown", (event) => {
 applyTheme();
 initAnalytics(ANALYTICS_CONFIG);
 router.start();
+
+// Регистрация офлайн Service Worker (PWA)
+if (
+  typeof navigator !== "undefined" &&
+  "serviceWorker" in navigator &&
+  typeof location !== "undefined" &&
+  /^https?:$/.test(location.protocol)
+) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}

@@ -12,7 +12,7 @@
 <script>
 (function(){
   var p = location.pathname.replace(/^\/+|\/+$/g, "");
-  if (/^(history|settings|result\/[\w-]+(\/[\w-]+)?)$/.test(p)) {
+  if (/^(history|settings|profile|team|about|updates(\/[\w-]+)?|compare(\/[^/]+)?|result\/[\w-]+(\/[\w-]+)?)$/.test(p)) {
     location.replace("/#/" + p);
   }
 })();

@@ -22,7 +22,7 @@ export function renderSettings(state) {
     </div>
 
     <div class="card card-secondary" style="margin-top:14px">
-      <div class="card-header"><div class="card-title">Вопросы</div></div>
+      <div class="card-header"><div class="card-title">Вопросы и подсказки</div></div>
       <div class="card-content">
         <label class="switch-row">
           <span>
@@ -31,6 +31,14 @@ export function renderSettings(state) {
           </span>
           <span class="switch"><input type="checkbox" data-setting="autoAdvance" ${state.autoAdvance ? "checked" : ""}><i></i></span>
         </label>
+        <div class="separator"></div>
+        <div class="row-between" style="flex-wrap:wrap;gap:10px">
+          <div>
+            <span class="small" style="font-weight:500;display:block">Подсказки по новым функциям</span>
+            <span class="tiny muted">Показываются один раз, когда новинка впервые появляется на экране.</span>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="reset-onboarding">${icon("sparkles")} Показать подсказки снова</button>
+        </div>
       </div>
     </div>
 
@@ -47,6 +55,8 @@ export function renderSettings(state) {
         <div class="wrap">
           <button class="btn btn-outline" data-action="export">${icon("download")} Экспорт JSON</button>
           <button class="btn btn-outline" data-action="import">${icon("upload")} Импорт JSON</button>
+          <button class="btn btn-outline" data-action="print-dossier">${icon("download")} PDF / Печать</button>
+          <button class="btn btn-outline" data-action="open-team">${icon("users")} Кабинет команды</button>
           <input type="file" accept="application/json,.json" id="import-file" hidden>
           <button class="btn btn-ghost" data-action="clear-all" style="color:var(--destructive)">${icon("trash-2")} Удалить все данные</button>
         </div>
@@ -76,8 +86,10 @@ export function renderSettings(state) {
         <p><b>Золотая зона</b> — пересечение интересов, оплачиваемых задач и сильных сторон по модели трёх кругов.</p>
         <p><b>T-shaped</b> — самооценка одной-двух глубоких областей и набора смежных компетенций.</p>
         <p><b>Питч гибридного специалиста</b> — конструктор позиционирования через реальный результат и доказательства.</p>
-        <p><b>Карьерный эксперимент на 7 дней</b> — практический план проверки гипотезы через рынок, разговоры и мини-проект.</p>
-        <p style="margin-bottom:0">Пять практических упражнений — авторские инструменты по мотивам презентации, а не стандартизированные психометрические тесты. Все результаты служат ориентиром и не заменяют консультацию психолога или проверку рыночного спроса.</p>
+        <p><b>Один день в профессии: мини-кейсы</b> — 7 рабочих дилемм для проверки естественного стиля действий на практике.</p>
+        <p><b>Анти-профориентатор: «Точно НЕ моё»</b> — быстрый свайпер 20 условий работы для составления личного списка красных флагов.</p>
+        <p><b>Карьерный эксперимент на 7 дней</b> — практический план проверки гипотезы через рынок, разговоры и мини-проект с экспортом в календарь (.ics).</p>
+        <p style="margin-bottom:0">Практические упражнения — авторские инструменты, а не стандартизированные психометрические тесты. Все результаты служат ориентиром и не заменяют консультацию психолога или проверку рыночного спроса. Автор и разработчик: Максим (<a href="https://t.me/M0HET4" target="_blank" rel="noopener noreferrer">t.me/M0HET4</a>).</p>
       </div>
     </div>`;
 }
