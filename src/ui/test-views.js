@@ -32,21 +32,25 @@ export function renderTestIntro(test) {
     : "";
 
   return `${renderBackHead(test, meta.duration ? `<span class="badge">${escapeHTML(meta.duration)}</span>` : "")}
-    <div class="card intro-card fade">
-      <div class="card-content">
-        <div class="eyebrow">Перед началом</div>
-        <h2 style="font-size:19px;margin-top:6px">${escapeHTML(test.title)}</h2>
-        <p class="small muted" style="margin-top:4px">${escapeHTML(meta.meta || test.meta || "")}</p>
-        <p style="margin-top:14px">${escapeHTML(meta.preview || test.brief)}</p>
-        ${disclaimer}
-        <div class="intro-meta-row">
-          ${meta.duration ? `<span class="badge badge-muted">${icon("clock")} ${escapeHTML(meta.duration)}</span>` : ""}
-          <span class="badge badge-muted">Прогресс сохраняется локально</span>
-          <span class="badge badge-muted">Без регистрации</span>
+    <div class="bento fade">
+      <div class="bento-tile bento-tile--accent bento-span-8">
+        <div>
+          <div class="eyebrow">О методике</div>
+          <p style="margin:10px 0 0;font-size:15.5px;line-height:1.55">${escapeHTML(meta.preview || test.brief)}</p>
+          ${disclaimer}
         </div>
-        <div class="row" style="margin-top:20px;flex-wrap:wrap">
+        <div class="row" style="margin-top:8px;flex-wrap:wrap">
           <button class="btn btn-primary btn-lg" data-action="start-test" data-id="${escapeHTML(test.id)}">${icon("play")} Начать</button>
         </div>
+      </div>
+
+      <div class="bento-tile bento-tile--muted bento-span-4">
+        <div class="eyebrow">Коротко</div>
+        <ul class="bento-check-list">
+          ${meta.duration ? `<li><b>Время:</b> ${escapeHTML(meta.duration)}</li>` : ""}
+          ${meta.meta ? `<li><b>Формат:</b> ${escapeHTML(meta.meta)}</li>` : ""}
+          <li><b>Сохранение:</b> локально, можно прерваться</li>
+        </ul>
       </div>
     </div>`;
 }
@@ -107,7 +111,7 @@ export function renderSwipeTest(test, state, uiState) {
         <span class="badge">${escapeHTML(current.group)}</span>
       </div>
       <div class="q-text" style="margin-top:12px">${escapeHTML(current.label)}</div>
-      <p class="small muted" style="margin-top:8px">Насколько вам комфортно работать в таком формате каждый день?</p>
+      <p class="small muted" style="margin-top:6px">Комфортно работать так каждый день?</p>
       <div class="swipe-actions" role="group" aria-label="Оценка условия">
         <button class="swipe-btn swipe-no${currentAnswer === "no" ? " is-picked" : ""}" data-action="swipe-answer" data-value="no" aria-pressed="${currentAnswer === "no"}">
           <span class="kbd" aria-hidden="true">1</span>
@@ -321,6 +325,21 @@ function renderProfessionNavigator(uiState) {
     depthBreadth: 50,
   };
   const matches = matchProfessions(sliders).slice(0, 12);
+  const topMatches = matches.slice(0, 6);
+  const moreMatches = matches.slice(6);
+
+  const renderProfCard = (p) => `<div class="nav-prof-card">
+    <div class="row-between" style="gap:8px">
+      <div class="small" style="font-weight:600">${escapeHTML(p.name)}</div>
+      <span class="badge ${p.match >= 80 ? "badge-success" : "badge-primary"}">${p.match}%</span>
+    </div>
+    <div class="tiny muted" style="margin-top:2px">${escapeHTML(p.domain)}</div>
+    <p class="tiny muted" style="margin-top:6px;margin-bottom:0">${escapeHTML(p.daily)}</p>
+    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+      <a class="btn btn-outline btn-sm" href="${escapeHTML(hhSearchUrl(p.name))}" target="_blank" rel="noopener noreferrer">hh.ru</a>
+      <a class="btn btn-ghost btn-sm" href="${escapeHTML(habrCareerUrl(p.name))}" target="_blank" rel="noopener noreferrer">Хабр Карьера</a>
+    </div>
+  </div>`;
 
   const sliderRow = (key, leftLabel, rightLabel, val) => `
     <label class="nav-slider-row">
@@ -332,39 +351,34 @@ function renderProfessionNavigator(uiState) {
       <input type="range" min="0" max="100" value="${val}" data-nav-slider="${key}">
     </label>`;
 
-  return `<div class="card fade" style="margin-top:14px">
-    <div class="card-header row-between" style="flex-wrap:wrap;gap:8px">
-      <div>
-        <div class="card-title">Интерактивный навигатор современных профессий</div>
-        <div class="card-desc">Подкрутите 4 оси под себя или заполните автоматически из пройденных тестов.</div>
+  return `<div class="bento fade" style="margin-top:14px">
+    <div class="bento-tile bento-tile--muted bento-span-12">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px">
+        <div>
+          <h2 class="bento-h2">Навигатор профессий</h2>
+          <p class="tiny muted" style="margin:2px 0 0">Подвиньте ползунки или заполните из своих тестов — ниже появятся подходящие роли.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="nav-prefill">${icon("sparkles")} Из моих тестов</button>
       </div>
-      <button class="btn btn-primary btn-sm" data-action="nav-prefill">${icon("sparkles")} Заполнить из моих тестов</button>
-    </div>
-    <div class="card-content">
       <div class="nav-sliders-grid">
-        ${sliderRow("peopleSystems", "Люди и общение", "Системы и данные", sliders.peopleSystems)}
-        ${sliderRow("creativeStruct", "Творчество и свобода", "Структура и правила", sliders.creativeStruct)}
+        ${sliderRow("peopleSystems", "Люди", "Системы и данные", sliders.peopleSystems)}
+        ${sliderRow("creativeStruct", "Творчество", "Структура", sliders.creativeStruct)}
         ${sliderRow("stabilityRisk", "Стабильность", "Риск и динамика", sliders.stabilityRisk)}
-        ${sliderRow("depthBreadth", "Глубокая экспертиза", "Широкая координация", sliders.depthBreadth)}
+        ${sliderRow("depthBreadth", "Глубина", "Координация", sliders.depthBreadth)}
       </div>
-      <div class="nav-results-grid" id="nav-results" style="margin-top:18px">
-        ${matches
-          .map(
-            (p) => `<div class="nav-prof-card">
-              <div class="row-between" style="gap:8px">
-                <div class="small" style="font-weight:600">${escapeHTML(p.name)}</div>
-                <span class="badge ${p.match >= 80 ? "badge-success" : "badge-primary"}">${p.match}%</span>
-              </div>
-              <div class="tiny muted" style="margin-top:2px">${escapeHTML(p.domain)}</div>
-              <p class="tiny muted" style="margin-top:6px">${escapeHTML(p.daily)}</p>
-              <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-                <a class="btn btn-outline btn-sm" href="${escapeHTML(hhSearchUrl(p.name))}" target="_blank" rel="noopener noreferrer">Вакансии на hh.ru</a>
-                <a class="btn btn-ghost btn-sm" href="${escapeHTML(habrCareerUrl(p.name))}" target="_blank" rel="noopener noreferrer">Хабр Карьера</a>
-              </div>
-            </div>`,
-          )
-          .join("")}
-      </div>
+    </div>
+
+    <div class="bento-tile bento-span-12" id="nav-results">
+      <div class="eyebrow">Лучшие совпадения</div>
+      <div class="nav-results-grid">${topMatches.map(renderProfCard).join("")}</div>
+      ${
+        moreMatches.length
+          ? `<details class="bento-more">
+              <summary>Показать ещё ${moreMatches.length} профессий</summary>
+              <div class="nav-results-grid" style="margin-top:12px">${moreMatches.map(renderProfCard).join("")}</div>
+            </details>`
+          : ""
+      }
     </div>
   </div>`;
 }

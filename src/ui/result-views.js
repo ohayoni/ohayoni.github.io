@@ -64,17 +64,15 @@ function renderNextSteps(testId) {
     )
     .join("");
 
-  return `<section class="card card-secondary no-print fade" style="margin-top:20px">
-    <div class="card-content">
-      <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <div>
-          <h2 style="font-size:15px">Что делать дальше</h2>
-          <p class="small muted">Уточните результат смежной методикой или посмотрите единую картину в сводном профиле.</p>
-        </div>
-        <button class="btn btn-outline btn-sm" data-action="open-profile">${icon("sparkles")} Мой сводный профиль</button>
+  return `<section class="bento-tile bento-tile--muted no-print fade" style="margin-top:20px">
+    <div class="row-between" style="flex-wrap:wrap;gap:8px">
+      <div>
+        <h2 class="bento-h2">Что делать дальше</h2>
+        <p class="tiny muted" style="margin:2px 0 0">Логичный следующий шаг или общая картина в профиле.</p>
       </div>
-      <div class="next-steps-grid">${cards}</div>
+      <button class="btn btn-outline btn-sm" data-action="open-profile">${icon("sparkles")} Мой профиль</button>
     </div>
+    <div class="next-steps-grid">${cards}</div>
   </section>`;
 }
 

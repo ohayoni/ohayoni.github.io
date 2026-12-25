@@ -3,6 +3,7 @@ import { escapeHTML, icon } from "../utils.js";
 
 export function renderTeam(teamMembers = []) {
   const analysis = analyzeTeam(teamMembers);
+  const coveredCount = BELBIN_ROLES_LIST.length - analysis.missingRoles.length;
 
   const memberRows = teamMembers
     .map(
@@ -30,7 +31,7 @@ export function renderTeam(teamMembers = []) {
         <span class="small" style="font-weight:600">${escapeHTML(role)}</span>
         <span class="badge ${people.length === 0 ? "badge-warning" : people.length >= 3 ? "badge-primary" : "badge-success"}">${people.length}</span>
       </div>
-      <div class="tiny muted" style="margin-top:6px">${people.length ? escapeHTML(people.join(", ")) : "Нет выраженного носителя"}</div>
+      <div class="tiny muted" style="margin-top:4px">${people.length ? escapeHTML(people.join(", ")) : "Не закрыта"}</div>
     </div>`;
   }).join("");
 
@@ -44,16 +45,16 @@ export function renderTeam(teamMembers = []) {
     .map(([k, v]) => `<span class="prof">${escapeHTML(k)}: ${v}</span>`)
     .join("");
 
-  return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="open-profile">${icon("arrow-left")} К сводному профилю</button></div>
-    <div class="row-between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px">
+  return `<div class="back-row no-print"><button class="btn btn-ghost btn-sm" data-action="open-profile">${icon("arrow-left")} К профилю</button></div>
+    <div class="row-between page-head" style="flex-wrap:wrap;gap:12px">
       <div>
-        <h1 style="font-size:24px">Кабинет команды</h1>
-        <p class="small muted" style="margin-top:4px">Загрузите экспортированные JSON-файлы участников (локально в браузере), чтобы увидеть карту ролей Белбина, стиль конфликтов и хронотипы.</p>
+        <h1>Кабинет команды</h1>
+        <p class="small muted">Карта ролей, конфликтов и ритмов вашей команды. Всё локально в браузере.</p>
       </div>
       <div class="wrap no-print">
-        <button class="btn btn-primary btn-sm" data-action="team-import">${icon("upload")} Загрузить JSON участников</button>
+        <button class="btn btn-primary btn-sm" data-action="team-import">${icon("upload")} Загрузить JSON</button>
         <input type="file" accept="application/json,.json" id="team-import-files" multiple hidden>
-        <button class="btn btn-outline btn-sm" data-action="team-add-self">${icon("users")} Добавить мой профиль</button>
+        <button class="btn btn-outline btn-sm" data-action="team-add-self">${icon("users")} Добавить себя</button>
         <button class="btn btn-ghost btn-sm" data-action="team-demo">Демо-команда</button>
         ${teamMembers.length ? `<button class="btn btn-ghost btn-sm" data-action="team-clear">${icon("trash-2")} Очистить</button>` : ""}
       </div>
@@ -61,43 +62,80 @@ export function renderTeam(teamMembers = []) {
 
     ${
       teamMembers.length === 0
-        ? `<div class="card card-secondary"><div class="empty">
-            <div class="empty-title">Пока нет участников</div>
-            <p class="small muted empty-desc">Попросите коллег нажать «Экспорт JSON» в разделе «Настройки» и перетащите/выберите сразу несколько файлов. Можно также загрузить демо-команду, чтобы посмотреть формат отчёта.</p>
-          </div></div>`
-        : `<section class="card fade">
-            <div class="card-header">
-              <div class="card-title">Состав команды (${teamMembers.length})</div>
+        ? `<div class="bento fade">
+            <div class="bento-tile bento-span-4">
+              <span class="bento-step-num">1</span>
+              <h2 class="bento-h2">Соберите файлы</h2>
+              <p class="small muted" style="margin:0">Коллеги нажимают «Экспорт JSON» в разделе «Настройки».</p>
             </div>
-            <div class="card-content">
+            <div class="bento-tile bento-span-4">
+              <span class="bento-step-num">2</span>
+              <h2 class="bento-h2">Загрузите сюда</h2>
+              <p class="small muted" style="margin:0">Выберите сразу несколько файлов — они никуда не отправляются.</p>
+            </div>
+            <div class="bento-tile bento-span-4">
+              <span class="bento-step-num">3</span>
+              <h2 class="bento-h2">Увидите баланс</h2>
+              <p class="small muted" style="margin:0">Каких ролей не хватает, как решаете споры и когда пик энергии.</p>
+            </div>
+            <div class="bento-tile bento-tile--accent bento-span-12">
+              <div class="row-between" style="flex-wrap:wrap;gap:12px">
+                <div>
+                  <div class="small" style="font-weight:600">Хотите сначала просто посмотреть, как это выглядит?</div>
+                  <p class="tiny muted" style="margin:2px 0 0">Загрузите готовую демо-команду из 5 человек в один клик.</p>
+                </div>
+                <div class="wrap">
+                  <button class="btn btn-primary btn-sm" data-action="team-demo">Открыть демо-команду</button>
+                  <button class="btn btn-outline btn-sm" data-action="team-import">${icon("upload")} Загрузить свои JSON</button>
+                </div>
+              </div>
+            </div>
+          </div>`
+        : `<div class="bento fade">
+            <div class="bento-tile bento-span-4">
+              <div class="eyebrow">Участников</div>
+              <div class="bento-kpi-num">${teamMembers.length}</div>
+            </div>
+            <div class="bento-tile bento-tile--ok bento-span-4">
+              <div class="eyebrow">Закрыто ролей Белбина</div>
+              <div class="bento-kpi-num">${coveredCount} <span class="tiny muted">/ ${BELBIN_ROLES_LIST.length}</span></div>
+            </div>
+            <div class="bento-tile bento-tile--warn bento-span-4">
+              <div class="eyebrow">Не хватает ролей</div>
+              <div class="bento-kpi-num">${analysis.missingRoles.length}</div>
+            </div>
+
+            <div class="bento-tile bento-span-7">
+              <h2 class="bento-h2">Главное для тимлида</h2>
+              ${
+                analysis.insights.length
+                  ? `<ul class="bento-list">${analysis.insights.map((s) => `<li>${escapeHTML(s)}</li>`).join("")}</ul>`
+                  : '<p class="small muted" style="margin:0">Добавьте минимум 2 человек для анализа баланса.</p>'
+              }
+            </div>
+
+            <div class="bento-tile bento-tile--muted bento-span-5">
+              ${thomasChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Стили конфликтов</div><div class="prof-list">${thomasChips}</div></div>` : ""}
+              ${bioChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Ритмы дня</div><div class="prof-list">${bioChips}</div></div>` : ""}
+            </div>
+
+            <div class="bento-tile bento-span-12">
+              <div>
+                <h2 class="bento-h2">Карта ролей по Белбину</h2>
+                <p class="tiny muted" style="margin:2px 0 0">Пунктиром отмечены роли, которых в команде пока нет.</p>
+              </div>
+              <div class="team-roles-grid">${roleGrid}</div>
+            </div>
+
+            <div class="bento-tile bento-span-12">
+              <h2 class="bento-h2">Состав команды</h2>
               <div class="table-scroll">
                 <table class="matrix-table">
-                  <thead><tr><th>Участник</th><th>Белбин</th><th>Томас</th><th>Биовремя</th><th>Холланд</th><th class="no-print"></th></tr></thead>
+                  <thead><tr><th>Имя</th><th>Белбин</th><th>Томас</th><th>Биовремя</th><th>Холланд</th><th class="no-print"></th></tr></thead>
                   <tbody>${memberRows}</tbody>
                 </table>
               </div>
             </div>
-          </section>
-
-          <section class="card fade" style="margin-top:16px">
-            <div class="card-header">
-              <div class="card-title">Карта ролей по Белбину</div>
-              <div class="card-desc">Показывает, какие роли закрыты, где есть переизбыток и каких функций не хватает команде.</div>
-            </div>
-            <div class="card-content">
-              <div class="team-roles-grid">${roleGrid}</div>
-            </div>
-          </section>
-
-          <section class="card card-secondary fade" style="margin-top:16px">
-            <div class="card-header">
-              <div class="card-title">Выводы и рекомендации для тимлида</div>
-            </div>
-            <div class="card-content stack">
-              ${analysis.insights.length ? `<ul class="small" style="margin:0;padding-left:18px">${analysis.insights.map((s) => `<li style="margin-bottom:6px">${escapeHTML(s)}</li>`).join("")}</ul>` : '<p class="small muted">Добавьте минимум 2 участников для анализа баланса.</p>'}
-              ${thomasChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Стили конфликтов (Томас)</div><div class="prof-list">${thomasChips}</div></div>` : ""}
-              ${bioChips ? `<div><div class="eyebrow" style="margin-bottom:6px">Хронотипы (Биовремя)</div><div class="prof-list">${bioChips}</div></div>` : ""}
-            </div>
-          </section>`
+          </div>`
     }`;
 }

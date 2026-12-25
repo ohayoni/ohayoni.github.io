@@ -15,28 +15,28 @@ export const TRACKS = [
     id: "quick",
     title: "Быстрый старт",
     time: "~15 мин",
-    desc: "Широкая картина интересов, профтипа, мышления и современных ролей.",
+    desc: "Интересы, профтип, мышление и современные роли.",
     tests: ["interests", "holland", "matrix", "thinking"],
   },
   {
     id: "switch",
     title: "Смена профессии",
     time: "~22 мин",
-    desc: "Отсейте красные флаги, проверьте мотивы, кейсы и соберите план на 7 дней.",
+    desc: "Красные флаги, мотивы, кейсы и план на 7 дней.",
     tests: ["motives", "anti-career", "day-cases", "golden-zone", "career-sprint"],
   },
   {
     id: "burnout",
     title: "Почему я устаю",
     time: "~20 мин",
-    desc: "Хронотип, реакции на стресс, критику, конфликты и главные источники выгорания.",
+    desc: "Ритм дня, стресс, критика и конфликты.",
     tests: ["biotime", "coping-norman", "criticism", "thomas", "leonhard"],
   },
   {
     id: "school",
-    title: "Выбор после школы",
+    title: "После школы",
     time: "~18 мин",
-    desc: "Склонности, профтип, мышление, темперамент и подбор направлений обучения.",
+    desc: "Склонности, мышление, темперамент и выбор направления.",
     tests: ["interests", "holland", "thinking", "temperament", "matrix"],
   },
 ];
@@ -341,32 +341,32 @@ export function renderHome(state, getLeadName, activeTrackId = "quick") {
       if (!latest || item.kind === "reflection") return "";
       const leadName = getLeadName(item, latest);
       if (!leadName) return "";
-      return `<div class="profile-row">
+      return `<button type="button" class="bento-mini-row" data-action="open-result" data-id="${escapeHTML(item.id)}" data-rid="${escapeHTML(latest.id)}">
         <span class="pr-icon" aria-hidden="true">${icon(item.icon)}</span>
-        <div class="pr-main">
-          <div class="tiny muted">${escapeHTML(item.title)}</div>
-          <div class="small"><b>${escapeHTML(leadName)}</b></div>
-        </div>
-        <button class="btn btn-ghost btn-sm" data-action="open-result" data-id="${escapeHTML(item.id)}" data-rid="${escapeHTML(latest.id)}">${icon("eye")} Подробнее</button>
-      </div>`;
+        <span class="bento-mini-main">
+          <span class="tiny muted">${escapeHTML(item.title)}</span>
+          <span class="small" style="font-weight:600;display:block">${escapeHTML(leadName)}</span>
+        </span>
+        ${icon("arrow-right")}
+      </button>`;
     })
     .filter(Boolean);
 
   const profileBlock = profileRows.length
-    ? `<div class="card card-secondary fade" style="margin-top:24px"><div class="card-content">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
+    ? `<section class="bento-tile bento-tile--muted fade" style="margin-top:20px">
+        <div class="row-between" style="flex-wrap:wrap;gap:8px">
           <div>
-            <h2 style="font-size:15px;margin-bottom:2px">Ваш профиль</h2>
-            <p class="small muted">Главное из последних результатов. Откройте сводный профиль для синтеза, ИИ-промпта и «Инструкции ко мне».</p>
+            <h2 class="bento-h2">Ваш профиль</h2>
+            <p class="tiny muted" style="margin:2px 0 0">Главное из последних тестов. Полная картина, ИИ-промпт и «Инструкция ко мне» — внутри.</p>
           </div>
           <div class="wrap">
-            <button class="btn btn-primary btn-sm" data-action="open-profile">${icon("sparkles")} Сводный профиль</button>
+            <button class="btn btn-primary btn-sm" data-action="open-profile">${icon("sparkles")} Открыть профиль</button>
             <button class="btn btn-outline btn-sm" data-action="open-compare">${icon("handshake")} Сравнить</button>
           </div>
         </div>
-        ${profileRows.slice(0, 6).join("")}
-        ${profileRows.length > 6 ? `<div style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-action="open-profile">Показать все (${profileRows.length}) ${icon("arrow-right")}</button></div>` : ""}
-      </div></div>`
+        <div class="bento-mini-grid">${profileRows.slice(0, 6).join("")}</div>
+        ${profileRows.length > 6 ? `<div><button class="btn btn-ghost btn-sm" data-action="open-profile">Все результаты (${profileRows.length}) ${icon("arrow-right")}</button></div>` : ""}
+      </section>`
     : "";
 
   return `<section class="hero hero-banner fade">
